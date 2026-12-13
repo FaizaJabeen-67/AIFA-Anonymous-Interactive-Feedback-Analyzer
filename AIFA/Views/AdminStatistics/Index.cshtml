@@ -1,0 +1,156 @@
+@model AIFA.ViewModels.AdminStatisticsPageViewModel
+@{
+    ViewData["Title"] = "Statistics & Analytics";
+    ViewData["ShowProfessors"] = true;
+    var demo = Model.Demo;
+}
+
+<section class="ax-hero">
+    <div>
+        <span class="ax-eyebrow">LIVE ANALYTICS</span>
+        <h1>Statistics &amp; Analytics</h1>
+        <p>Every figure and chart below is calculated from the feedback stored in the database and updates when new feedback arrives.</p>
+    </div>
+    <div class="ax-hero-art"><img src="~/images/analytics.svg" alt="Analytics dashboard illustration" /></div>
+</section>
+
+<div class="ax-card">
+    <div class="ax-card-head">
+        <div>
+            <h3><i class="fa-solid fa-database"></i> Demonstration data tools</h3>
+            <p>Reset or restore sample feedback without touching accounts, courses or lectures.</p>
+        </div>
+        <div class="ax-meta">
+            <span class="ax-chip ax-chip-info">Total feedback: @demo.TotalFeedback</span>
+            <span class="ax-chip ax-chip-violet">Demo: @demo.DemoFeedback</span>
+            <span class="ax-chip ax-chip-good">Real: @demo.RealFeedback</span>
+        </div>
+    </div>
+
+    <div class="ax-demo-grid">
+        <div class="ax-demo-tile">
+            <h4><i class="fa-solid fa-seedling"></i> Load / restore demo data</h4>
+            <p>Creates the sample professors, students, courses and lectures if missing and re-adds the sample feedback. Safe to run repeatedly - nothing is duplicated.</p>
+            <form asp-action="SeedDemoData" method="post">
+                <button type="submit" class="ax-btn ax-btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Load demo data</button>
+            </form>
+        </div>
+
+        <div class="ax-demo-tile is-danger">
+            <h4><i class="fa-solid fa-rotate-left"></i> Reset statistics</h4>
+            <p>Deletes feedback only. Users, Identity records, courses, lectures and enrollments are never deleted.</p>
+            <button type="button" class="ax-btn ax-btn-danger" data-bs-toggle="modal" data-bs-target="#resetModal" data-no-loading>
+                <i class="fa-solid fa-eraser"></i> Reset statistics
+            </button>
+        </div>
+
+        <div class="ax-demo-tile is-danger">
+            <h4><i class="fa-solid fa-broom"></i> Remove demo accounts &amp; courses</h4>
+            <p>Deletes everything the seeder created (@demo.DemoUsers demo accounts, @demo.DemoCourses demo courses). Real accounts stay.</p>
+            <button type="button" class="ax-btn ax-btn-ghost" data-bs-toggle="modal" data-bs-target="#removeModal" data-no-loading @(demo.DemoDataInstalled ? "" : "disabled")>
+                <i class="fa-solid fa-trash-can"></i> Remove demo data
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="ax-card">
+    <div class="ax-card-head">
+        <div>
+            <h3><i class="fa-solid fa-link"></i> See the demo data in your own professor / student account</h3>
+            <p>Demo courses belong to demo professors. Link your real accounts so their dashboards show courses, enrollments and feedback.</p>
+        </div>
+    </div>
+    <form asp-action="LinkAccounts" method="post" class="ax-form-grid">
+        <div class="ax-field">
+            <label for="professorId">Professor account (takes over 4 demo courses)</label>
+            <select id="professorId" name="professorId" class="ax-select">
+                <option value="">-- none --</option>
+                @foreach (var p in Model.RealProfessors) { <option value="@p.Id">@p.FullName (@p.Email)</option> }
+            </select>
+        </div>
+        <div class="ax-field">
+            <label for="studentId">Student account (enrolled in all demo courses)</label>
+            <select id="studentId" name="studentId" class="ax-select">
+                <option value="">-- none --</option>
+                @foreach (var s in Model.RealStudents) { <option value="@s.Id">@s.FullName (@s.Email)</option> }
+            </select>
+        </div>
+        <div class="ax-span-2"><button type="submit" class="ax-btn ax-btn-primary"><i class="fa-solid fa-link"></i> Link accounts</button></div>
+    </form>
+</div>
+
+<partial name="_StatisticsBoard" model="Model.Summary" view-data="ViewData" />
+
+<!-- Reset statistics dialog -->
+<div class="modal fade ax-modal" id="resetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="ResetStatistics" method="post" class="modal-content" id="resetForm">
+            <div class="modal-body">
+                <div class="text-center">
+                    <div class="ax-modal-icon is-danger"><i class="fa-solid fa-eraser"></i></div>
+                    <h4>Reset statistics?</h4>
+                    <p class="text-muted">This permanently deletes feedback records. Accounts, courses and lectures are kept.</p>
+                </div>
+
+                <label class="ax-switch mb-2">
+                    <input type="radio" name="scope" value="demo" checked />
+                    <span>Demo feedback only (@demo.DemoFeedback records) &mdash; recommended</span>
+                </label>
+                <label class="ax-switch mb-3">
+                    <input type="radio" name="scope" value="all" id="scopeAll" />
+                    <span>ALL feedback including real student feedback (@demo.TotalFeedback records)</span>
+                </label>
+
+                <div id="resetConfirmBox" class="d-none">
+                    <label class="ax-label" for="resetConfirmation">Type <strong>RESET</strong> to confirm</label>
+                    <input class="ax-input" id="resetConfirmation" name="confirmation" autocomplete="off" />
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pb-4">
+                <button type="button" class="ax-btn ax-btn-ghost" data-bs-dismiss="modal" data-no-loading>Cancel</button>
+                <button type="submit" class="ax-btn ax-btn-danger"><i class="fa-solid fa-eraser"></i> Yes, reset</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Remove demo data dialog -->
+<div class="modal fade ax-modal" id="removeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="RemoveDemoData" method="post" class="modal-content">
+            <div class="modal-body">
+                <div class="text-center">
+                    <div class="ax-modal-icon is-danger"><i class="fa-solid fa-trash-can"></i></div>
+                    <h4>Remove all demo data?</h4>
+                    <p class="text-muted">Demo professors, students, courses, lectures and their feedback will be deleted. You can restore them later with "Load demo data".</p>
+                </div>
+                <label class="ax-label" for="removeConfirmation">Type <strong>REMOVE</strong> to confirm</label>
+                <input class="ax-input" id="removeConfirmation" name="confirmation" autocomplete="off" required />
+            </div>
+            <div class="modal-footer justify-content-center border-0 pb-4">
+                <button type="button" class="ax-btn ax-btn-ghost" data-bs-dismiss="modal" data-no-loading>Cancel</button>
+                <button type="submit" class="ax-btn ax-btn-danger"><i class="fa-solid fa-trash-can"></i> Remove</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var radios = document.querySelectorAll('#resetForm input[name="scope"]');
+            var box = document.getElementById("resetConfirmBox");
+            var input = document.getElementById("resetConfirmation");
+
+            function sync() {
+                var all = document.getElementById("scopeAll").checked;
+                box.classList.toggle("d-none", !all);
+                input.required = all;
+            }
+
+            radios.forEach(function (r) { r.addEventListener("change", sync); });
+            sync();
+        });
+    </script>
+}

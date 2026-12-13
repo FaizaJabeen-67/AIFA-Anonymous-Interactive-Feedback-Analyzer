@@ -1,0 +1,12 @@
+@* Usage: <partial name="_EmptyState" model='new[] { "title", "message", "/images/empty-feedback.svg" }' /> *@
+@model string[]
+@{
+    var title = Model.Length > 0 ? Model[0] : "Nothing here yet";
+    var message = Model.Length > 1 ? Model[1] : string.Empty;
+    var image = Model.Length > 2 ? Model[2] : "/images/empty-feedback.svg";
+}
+<div class="ax-empty">
+    <img src="@image" alt="" loading="lazy" />
+    <h3>@title</h3>
+    <p>@message</p>
+</div>

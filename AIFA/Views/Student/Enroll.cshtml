@@ -1,0 +1,108 @@
+﻿
+@using AIFA.Models
+
+@{
+    ViewData["Title"] = "Enroll in Course";
+
+    var availableCourses =
+        ViewBag.AvailableCourses as List<Course>
+        ?? new List<Course>();
+}
+
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">GROW YOUR KNOWLEDGE</span>
+        <h1>Join a new course.</h1>
+        <p>Enter the enrollment code provided by your professor.</p>
+    </div>
+    <div class="organic-art"></div>
+    <i class="fa-solid fa-seedling botanical-decoration"></i>
+</div>
+
+<div class="feedback-form-card">
+
+    <div class="botanical-heading">
+        <i class="fa-solid fa-book-open"></i>
+        <h2>Course Enrollment</h2>
+    </div>
+
+    <div class="organic-divider"></div>
+
+    <form asp-controller="Student"
+          asp-action="Enroll"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <div class="mb-4">
+            <label for="enrollmentCode" class="form-label">
+                Enter Enrollment Code
+            </label>
+
+            <input type="text"
+                   id="enrollmentCode"
+                   name="enrollmentCode"
+                   class="form-control"
+                   maxlength="8"
+                   minlength="8"
+                   placeholder="Example: ABCD1234"
+                   style="text-transform:uppercase;"
+                   autocomplete="off"
+                   required />
+
+            <small class="text-muted">
+                Ask your professor for the eight-character enrollment code.
+            </small>
+        </div>
+
+        <button type="submit" class="btn organic-btn">
+            <i class="fa-solid fa-plus"></i>
+            Enroll Now
+        </button>
+    </form>
+</div>
+
+<div class="feedback-form-card mt-4">
+
+    <div class="botanical-heading">
+        <i class="fa-solid fa-book"></i>
+        <h2>Available Courses</h2>
+    </div>
+
+    <div class="organic-divider"></div>
+
+    @if (availableCourses.Any())
+    {
+        <div class="student-course-grid">
+            @foreach (var course in availableCourses)
+            {
+                <div class="visual-card course-visual">
+                    <span class="course-tag">
+                        @course.CourseCode
+                    </span>
+
+                    <h3>@course.CourseName</h3>
+
+                    <p>@course.Description</p>
+
+                    <div class="course-meta">
+                        <span>
+                            <i class="fa-solid fa-calendar"></i>
+                            @course.Semester
+                        </span>
+                    </div>
+
+                    <small class="text-muted">
+                        Enrollment code required
+                    </small>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>You are already enrolled in all currently available courses.</p>
+    }
+
+</div>
+

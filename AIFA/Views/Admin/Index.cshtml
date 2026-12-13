@@ -1,0 +1,115 @@
+@model AIFA.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var s = Model.Summary;
+}
+
+<section class="ax-hero">
+    <div>
+        <span class="ax-eyebrow">ADMINISTRATION</span>
+        <h1>Welcome, Administrator</h1>
+        <p>Monitor users, courses, lectures and anonymous feedback across the whole AIFA platform.</p>
+        <div class="ax-hero-actions">
+            <a asp-controller="AdminStatistics" asp-action="Index" class="ax-btn ax-btn-light"><i class="fa-solid fa-chart-line"></i> Open analytics</a>
+            <a asp-controller="AdminUsers" asp-action="Create" class="ax-btn ax-btn-ghost"><i class="fa-solid fa-user-plus"></i> Create account</a>
+        </div>
+    </div>
+    <div class="ax-hero-art"><img src="~/images/admin-hero.svg" alt="Administration dashboard illustration" /></div>
+</section>
+
+<section class="ax-stats">
+    <div class="ax-stat"><div class="ax-stat-icon"><i class="fa-solid fa-book-open"></i></div><div><span>Courses</span><h2 data-count="@s.TotalCourses">0</h2><small>In the system</small></div></div>
+    <div class="ax-stat is-blue"><div class="ax-stat-icon"><i class="fa-solid fa-chalkboard"></i></div><div><span>Lectures</span><h2 data-count="@s.TotalLectures">0</h2><small>Learning sessions</small></div></div>
+    <div class="ax-stat is-violet"><div class="ax-stat-icon"><i class="fa-solid fa-graduation-cap"></i></div><div><span>Students</span><h2 data-count="@s.TotalStudents">0</h2><small>Registered</small></div></div>
+    <div class="ax-stat is-amber"><div class="ax-stat-icon"><i class="fa-solid fa-chalkboard-user"></i></div><div><span>Professors</span><h2 data-count="@s.TotalProfessors">0</h2><small>Registered</small></div></div>
+    <div class="ax-stat"><div class="ax-stat-icon"><i class="fa-solid fa-comments"></i></div><div><span>Feedback</span><h2 data-count="@s.TotalFeedback">0</h2><small>Anonymous submissions</small></div></div>
+    <div class="ax-stat is-amber"><div class="ax-stat-icon"><i class="fa-solid fa-star"></i></div><div><span>Average rating</span><h2 data-count="@(s.AverageRating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))" data-decimals="1" data-suffix=" / 5">0</h2><small>All categories</small></div></div>
+    <div class="ax-stat is-red"><div class="ax-stat-icon"><i class="fa-solid fa-rotate-left"></i></div><div><span>Re-explanations</span><h2 data-count="@s.ReExplanationRequests">0</h2><small>Requested</small></div></div>
+    <div class="ax-stat is-violet"><div class="ax-stat-icon"><i class="fa-solid fa-user-shield"></i></div><div><span>Administrators</span><h2 data-count="@Model.AdminCount">0</h2><small>Admin accounts</small></div></div>
+</section>
+
+@if (s.TotalFeedback == 0)
+{
+    <div class="ax-card" style="background:#fffaf0;border-color:#f3d89a">
+        <div class="ax-card-head">
+            <div>
+                <h3><i class="fa-solid fa-circle-info" style="color:#d98c0b"></i> No feedback in the database yet</h3>
+                <p>Load the demonstration data to see charts, sentiment analysis, courses, enrollments and professor performance.</p>
+            </div>
+            <form asp-controller="AdminStatistics" asp-action="SeedDemoData" method="post">
+                <button type="submit" class="ax-btn ax-btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Load demo data now</button>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="ax-grid-2">
+    <div class="ax-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-comments"></i> Recent anonymous feedback</h3></div>
+            <a asp-controller="AdminFeedback" asp-action="Index" class="ax-btn ax-btn-soft ax-btn-sm">View all</a></div>
+        @if (!Model.RecentFeedback.Any())
+        {
+            <partial name="_EmptyState" model='new[] { "No feedback yet", "Responses will appear here as students submit them.", "/images/empty-feedback.svg" }' />
+        }
+        else
+        {
+            <div class="ax-table-wrap">
+                <table class="ax-table">
+                    <thead><tr><th>Lecture</th><th>Rating</th><th>Date</th></tr></thead>
+                    <tbody>
+                    @foreach (var f in Model.RecentFeedback)
+                    {
+                        var avg = (f.UnderstandingRating + f.PaceRating + f.ExamplesRating + f.MaterialRating + f.InteractionRating) / 5.0;
+                        <tr>
+                            <td><strong>@f.LectureTitle</strong><br /><small class="text-muted">@f.CourseName</small></td>
+                            <td><span class="ax-chip @(avg >= 4 ? "ax-chip-good" : avg < 3 ? "ax-chip-bad" : "ax-chip-mid")">@avg.ToString("0.0") / 5</span></td>
+                            <td>@f.SubmittedAt.ToString("dd MMM")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="ax-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-book-open"></i> Courses by performance</h3></div>
+            <a asp-controller="AdminCourses" asp-action="Index" class="ax-btn ax-btn-soft ax-btn-sm">Manage</a></div>
+        @if (!s.Courses.Any())
+        {
+            <partial name="_EmptyState" model='new[] { "No courses yet", "Create a course to get started.", "/images/empty-courses.svg" }' />
+        }
+        else
+        {
+            foreach (var c in s.Courses.OrderByDescending(c => c.AverageRating).Take(6))
+            {
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between"><strong>@c.CourseName</strong><span>@(c.FeedbackCount > 0 ? c.AverageRating.ToString("0.0") + " / 5" : "No data")</span></div>
+                    <div class="ax-progress @(c.AverageRating < 3 ? "is-red" : c.AverageRating < 4 ? "is-amber" : "")"><div style="width:@((c.AverageRating / 5.0 * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div class="ax-card">
+    <div class="ax-card-head"><div><h3><i class="fa-solid fa-chalkboard"></i> Recent lectures</h3></div></div>
+    @if (!Model.RecentLectures.Any())
+    {
+        <partial name="_EmptyState" model='new[] { "No lectures yet", "Professors add lectures to their courses.", "/images/empty-courses.svg" }' />
+    }
+    else
+    {
+        <div class="ax-table-wrap">
+            <table class="ax-table">
+                <thead><tr><th>Lecture</th><th>Course</th><th>Date</th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.RecentLectures)
+                {
+                    <tr><td><strong>@l.LectureTitle</strong></td><td>@l.CourseName</td><td>@l.LectureDate.ToString("dd MMM yyyy")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

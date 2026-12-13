@@ -1,0 +1,660 @@
+﻿
+@{
+    Layout = null;
+    ViewData["Title"] = "AIFA - Make Every Lecture Better";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AIFA | Anonymous Feedback Intelligence</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <link rel="stylesheet" href="~/css/landing-enhancements.css" asp-append-version="true" />
+
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+                scroll-padding-top: 30px;
+            }
+
+            body {
+                font-family: 'Segoe UI', Arial, sans-serif;
+                background: #F5F8F5;
+                color: #18352C;
+            }
+
+            a {
+                text-decoration: none;
+            }
+
+            /* HERO IMAGE */
+
+            .hero {
+                width: 100%;
+                background: #06251E;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .hero-image {
+                width: 100%;
+                display: block;
+                height: auto;
+            }
+
+            /* CLICKABLE AREAS OVER THE REFERENCE IMAGE */
+
+            .hotspot {
+                position: absolute;
+                z-index: 5;
+                display: block;
+                background: transparent;
+                cursor: pointer;
+            }
+
+                .hotspot:focus-visible {
+                    outline: 3px solid #B8FF9C;
+                    outline-offset: 3px;
+                }
+
+            .home-link {
+                left: 41.5%;
+                top: 2%;
+                width: 5.5%;
+                height: 12%;
+            }
+
+            .about-link {
+                left: 50%;
+                top: 2%;
+                width: 6%;
+                height: 12%;
+            }
+
+            .features-link {
+                left: 58%;
+                top: 2%;
+                width: 7%;
+                height: 12%;
+            }
+
+            .portals-link {
+                left: 67%;
+                top: 2%;
+                width: 7%;
+                height: 12%;
+            }
+
+            .contact-link {
+                left: 76%;
+                top: 2%;
+                width: 7%;
+                height: 12%;
+            }
+
+            .started-link {
+                left: 86%;
+                top: 1%;
+                width: 12%;
+                height: 13%;
+            }
+
+            .student-link {
+                left: 3.5%;
+                top: 82%;
+                width: 17%;
+                height: 13%;
+            }
+
+            .professor-link {
+                left: 21%;
+                top: 82%;
+                width: 18%;
+                height: 13%;
+            }
+
+            /* COMMON SECTIONS */
+
+            .section {
+                padding: 85px 8%;
+            }
+
+            .section-heading {
+                text-align: center;
+                max-width: 720px;
+                margin: 0 auto 45px;
+            }
+
+                .section-heading .eyebrow {
+                    color: #16866A;
+                    font-size: 12px;
+                    font-weight: 800;
+                    letter-spacing: 3px;
+                }
+
+                .section-heading h2 {
+                    font-size: clamp(28px, 4vw, 40px);
+                    color: #103D32;
+                    margin: 14px 0;
+                }
+
+                .section-heading p {
+                    color: #71817B;
+                    font-size: 15px;
+                    line-height: 1.8;
+                }
+
+            /* ABOUT */
+
+            .about {
+                background: #FFFFFF;
+            }
+
+            .about-content {
+                max-width: 900px;
+                margin: auto;
+                text-align: center;
+                line-height: 1.9;
+                color: #65776E;
+                font-size: 16px;
+            }
+
+            .about-highlight {
+                margin-top: 35px;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+
+            .about-stat {
+                background: #F0F7F3;
+                padding: 25px;
+                border-radius: 16px;
+            }
+
+                .about-stat i {
+                    color: #16866A;
+                    font-size: 25px;
+                    margin-bottom: 13px;
+                }
+
+                .about-stat h3 {
+                    color: #103D32;
+                    margin-bottom: 8px;
+                }
+
+                .about-stat p {
+                    color: #71817B;
+                    font-size: 13px;
+                    line-height: 1.7;
+                }
+
+            /* FEATURES */
+
+            .features {
+                background: #EDF5F0;
+            }
+
+            .feature-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+
+            .feature-card {
+                background: #FFFFFF;
+                border: 1px solid #E0EBE4;
+                padding: 32px;
+                border-radius: 18px;
+                transition: .3s ease;
+            }
+
+                .feature-card:hover {
+                    transform: translateY(-7px);
+                    box-shadow: 0 15px 35px rgba(16, 61, 50, .10);
+                }
+
+            .feature-icon {
+                width: 55px;
+                height: 55px;
+                display: grid;
+                place-items: center;
+                background: #DDF2E9;
+                color: #16866A;
+                border-radius: 15px;
+                font-size: 23px;
+                margin-bottom: 22px;
+            }
+
+            .feature-card h3 {
+                color: #103D32;
+                margin-bottom: 12px;
+            }
+
+            .feature-card p {
+                color: #71817B;
+                line-height: 1.8;
+                font-size: 14px;
+            }
+
+            /* PORTALS */
+
+            .portals {
+                background: #FFFFFF;
+            }
+
+            .portal-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 25px;
+            }
+
+            .portal-card {
+                background: #F8FBF8;
+                border: 1px solid #E1EBE4;
+                padding: 35px 28px;
+                border-radius: 20px;
+                text-align: center;
+                transition: .3s ease;
+            }
+
+                .portal-card:hover {
+                    transform: translateY(-7px);
+                    box-shadow: 0 15px 35px rgba(16, 61, 50, .10);
+                    border-color: #7BC9A8;
+                }
+
+            .portal-icon {
+                width: 70px;
+                height: 70px;
+                display: grid;
+                place-items: center;
+                margin: 0 auto 20px;
+                border-radius: 20px;
+                background: #DDF2E9;
+                color: #16866A;
+                font-size: 28px;
+            }
+
+            .portal-card h3 {
+                color: #103D32;
+                font-size: 21px;
+                margin-bottom: 12px;
+            }
+
+            .portal-card p {
+                color: #71817B;
+                font-size: 14px;
+                line-height: 1.8;
+                min-height: 75px;
+            }
+
+            .portal-button {
+                display: inline-block;
+                margin-top: 22px;
+                background: #103D32;
+                color: white;
+                padding: 13px 23px;
+                border-radius: 9px;
+                font-size: 13px;
+                font-weight: 700;
+                transition: .25s;
+            }
+
+                .portal-button:hover {
+                    background: #16866A;
+                    transform: translateY(-2px);
+                }
+
+            /* CONTACT */
+
+            .contact {
+                background: #103D32;
+                color: white;
+                text-align: center;
+            }
+
+                .contact h2 {
+                    font-size: 35px;
+                    margin-bottom: 15px;
+                }
+
+                .contact p {
+                    color: #C5DCD2;
+                    line-height: 1.8;
+                }
+
+            .contact-button {
+                display: inline-block;
+                margin-top: 25px;
+                background: #9CF58D;
+                color: #103D32;
+                padding: 14px 27px;
+                border-radius: 9px;
+                font-weight: 800;
+            }
+
+            /* FOOTER */
+
+            footer {
+                background: #082C24;
+                padding: 27px 8%;
+                color: #B8D5CA;
+                text-align: center;
+                font-size: 13px;
+            }
+
+                footer strong {
+                    color: white;
+                }
+
+            /* RESPONSIVE */
+
+            @@media (max-width: 850px) {
+                .section {
+                    padding: 65px 5%;
+                }
+
+                .feature-grid,
+                .portal-grid {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+
+            @@media (max-width: 550px) {
+                .feature-grid,
+                .portal-grid,
+                .about-highlight {
+                    grid-template-columns: 1fr;
+                }
+
+                .section {
+                    padding: 50px 6%;
+                }
+
+                .portal-card p {
+                    min-height: auto;
+                }
+            }
+    </style>
+</head>
+
+<body>
+
+    <!-- HERO / LANDING PAGE -->
+
+    <header class="hero" id="home">
+
+        <img src="@Url.Content("~/images/aifa-hero.png")"
+             alt="AIFA - Make Every Lecture Better"
+             class="hero-image" />
+
+        <!-- Navigation hotspots on the reference image -->
+
+        <a href="#home" class="hotspot home-link"
+           aria-label="Home"></a>
+
+        <a href="#about" class="hotspot about-link"
+           aria-label="About"></a>
+
+        <a href="#features" class="hotspot features-link"
+           aria-label="Features"></a>
+
+        <a href="#portals" class="hotspot portals-link"
+           aria-label="Portals"></a>
+
+        <a href="#contact" class="hotspot contact-link"
+           aria-label="Contact"></a>
+
+        <a href="#portals" class="hotspot started-link"
+           aria-label="Get Started"></a>
+
+        <!-- Hero portal buttons -->
+
+        <a href="/Account/Login?role=Student"
+           class="hotspot student-link"
+           aria-label="Student Portal"></a>
+
+        <a href="/Account/Login?role=Professor"
+           class="hotspot professor-link"
+           aria-label="Professor Portal"></a>
+
+    </header>
+
+
+    <!-- STICKY NAVIGATION (appears after scrolling past the hero) -->
+
+    <nav class="lp-nav" id="lpNav" aria-label="Main navigation">
+        <a href="#home" class="lp-brand"><span><i class="fa-solid fa-leaf"></i></span> AIFA</a>
+        <div class="lp-nav-links">
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#how">How it works</a>
+            <a href="#portals">Portals</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <a href="#portals" class="lp-nav-cta">Get started <i class="fa-solid fa-arrow-right"></i></a>
+    </nav>
+
+    <!-- HIGHLIGHT STRIP -->
+
+    <section class="lp-strip lp-reveal">
+        <div><i class="fa-solid fa-user-secret"></i><strong>100% anonymous</strong><span>No student identity stored with feedback</span></div>
+        <div><i class="fa-solid fa-star-half-stroke"></i><strong>5 rating categories</strong><span>Understanding, pace, examples, material, interaction</span></div>
+        <div><i class="fa-solid fa-bolt"></i><strong>Real-time updates</strong><span>Powered by ASP.NET Core SignalR</span></div>
+        <div><i class="fa-solid fa-shield-halved"></i><strong>3 secure portals</strong><span>Student, professor and administrator roles</span></div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+
+    <section class="lp-section lp-about" id="about">
+        <div class="lp-bg-blob lp-blob-1"></div>
+
+        <div class="lp-split">
+            <div class="lp-reveal">
+                <span class="lp-eyebrow">WHO WE ARE</span>
+                <h2>A smarter way to understand the learning experience</h2>
+                <p>
+                    AIFA (Anonymous Interactive Feedback Analyzer) is an academic feedback platform
+                    that connects students, professors and administrators.
+                </p>
+                <p>
+                    Students share honest feedback without revealing who they are. Professors turn
+                    ratings and comments into clear insights about their teaching, and administrators
+                    monitor academic activity across the whole platform.
+                </p>
+
+                <ul class="lp-checks">
+                    <li><i class="fa-solid fa-circle-check"></i> Safe, anonymous student voice</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Charts, trends and sentiment analysis</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Early warnings before problems grow</li>
+                </ul>
+            </div>
+
+            <div class="lp-visual lp-reveal">
+                <img src="@Url.Content("~/images/analytics.svg")" alt="AIFA analytics illustration" />
+                <span class="lp-float lp-float-a"><i class="fa-solid fa-thumbs-up"></i> Positive trend</span>
+                <span class="lp-float lp-float-b"><i class="fa-solid fa-bell"></i> New feedback</span>
+            </div>
+        </div>
+
+        <div class="lp-pillars">
+            <div class="lp-pillar lp-reveal">
+                <div class="lp-pillar-icon"><i class="fa-solid fa-user-secret"></i></div>
+                <h3>Anonymous</h3>
+                <p>Students can express their opinions without adding their identity to feedback.</p>
+            </div>
+            <div class="lp-pillar lp-reveal">
+                <div class="lp-pillar-icon is-blue"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Insightful</h3>
+                <p>Feedback ratings help reveal learning patterns and teaching opportunities.</p>
+            </div>
+            <div class="lp-pillar lp-reveal">
+                <div class="lp-pillar-icon is-amber"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h3>Academic</h3>
+                <p>Designed to support better communication and continuous improvement.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+
+    <section class="lp-section lp-features" id="features">
+        <div class="lp-heading lp-reveal">
+            <span class="lp-eyebrow">WHAT AIFA OFFERS</span>
+            <h2>Powerful features for every role</h2>
+            <p>Everything needed to collect, understand and use academic feedback.</p>
+        </div>
+
+        <div class="lp-feature-grid">
+            <article class="lp-feature lp-reveal"><span class="lp-num">01</span>
+                <div class="lp-feature-icon"><i class="fa-solid fa-comment-dots"></i></div>
+                <h3>Anonymous Feedback</h3>
+                <p>Students rate lectures and share comments without attaching their names.</p></article>
+
+            <article class="lp-feature lp-reveal"><span class="lp-num">02</span>
+                <div class="lp-feature-icon is-blue"><i class="fa-solid fa-chart-pie"></i></div>
+                <h3>Feedback Analytics</h3>
+                <p>Charts for sentiment, trends, rating distribution and course-wise results.</p></article>
+
+            <article class="lp-feature lp-reveal"><span class="lp-num">03</span>
+                <div class="lp-feature-icon is-amber"><i class="fa-solid fa-table-cells"></i></div>
+                <h3>Performance Heatmap</h3>
+                <p>Spot which courses perform well and which need attention at a glance.</p></article>
+
+            <article class="lp-feature lp-reveal"><span class="lp-num">04</span>
+                <div class="lp-feature-icon is-red"><i class="fa-solid fa-bell"></i></div>
+                <h3>Early Warnings</h3>
+                <p>Highlight patterns that suggest a lecture needs to be explained again.</p></article>
+
+            <article class="lp-feature lp-reveal"><span class="lp-num">05</span>
+                <div class="lp-feature-icon is-violet"><i class="fa-solid fa-scale-balanced"></i></div>
+                <h3>Lecture Comparison</h3>
+                <p>Compare lectures side by side to see what works best for students.</p></article>
+
+            <article class="lp-feature lp-reveal"><span class="lp-num">06</span>
+                <div class="lp-feature-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                <h3>AI Summary</h3>
+                <p>Read an automatically generated, rule-based summary of feedback patterns.</p></article>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+
+    <section class="lp-section lp-how" id="how">
+        <div class="lp-heading lp-reveal">
+            <span class="lp-eyebrow">SIMPLE PROCESS</span>
+            <h2>How AIFA works</h2>
+            <p>From a lecture to an improvement in three steps.</p>
+        </div>
+
+        <div class="lp-steps">
+            <div class="lp-step lp-reveal">
+                <img src="@Url.Content("~/images/art/enroll.svg")" alt="" />
+                <span class="lp-step-no">1</span>
+                <h3>Enrol</h3>
+                <p>Students join courses with a code from their professor.</p>
+            </div>
+            <div class="lp-step lp-reveal">
+                <img src="@Url.Content("~/images/art/feedback.svg")" alt="" />
+                <span class="lp-step-no">2</span>
+                <h3>Share feedback</h3>
+                <p>After each lecture students rate five areas and add an optional comment.</p>
+            </div>
+            <div class="lp-step lp-reveal">
+                <img src="@Url.Content("~/images/art/overview.svg")" alt="" />
+                <span class="lp-step-no">3</span>
+                <h3>Improve</h3>
+                <p>Professors see live analytics and act on early warnings.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PORTAL SELECTION -->
+
+    <section class="lp-section lp-portals" id="portals">
+        <div class="lp-heading lp-reveal">
+            <span class="lp-eyebrow">ACCESS YOUR WORKSPACE</span>
+            <h2>Choose your portal</h2>
+            <p>Select your role to open the right AIFA workspace.</p>
+        </div>
+
+        <div class="lp-portal-grid">
+            <div class="lp-portal lp-reveal">
+                <div class="lp-portal-img"><img src="@Url.Content("~/images/student-hero.jpg")" alt="Students learning" /><span><i class="fa-solid fa-graduation-cap"></i></span></div>
+                <div class="lp-portal-body">
+                    <h3>Student Portal</h3>
+                    <p>Explore courses, view lectures, submit anonymous feedback and share your learning experience.</p>
+                    <a href="/Account/Login?role=Student" class="lp-portal-btn">Student Login <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="lp-portal lp-reveal">
+                <div class="lp-portal-img"><img src="@Url.Content("~/images/professor-hero.jpg")" alt="Professor teaching" /><span><i class="fa-solid fa-chalkboard-user"></i></span></div>
+                <div class="lp-portal-body">
+                    <h3>Professor Portal</h3>
+                    <p>Manage courses and lectures, review feedback, compare performance and explore analytics.</p>
+                    <a href="/Account/Login?role=Professor" class="lp-portal-btn">Professor Login <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="lp-portal lp-reveal">
+                <div class="lp-portal-img is-art"><img src="@Url.Content("~/images/admin-hero.svg")" alt="Administration dashboard" /><span><i class="fa-solid fa-user-shield"></i></span></div>
+                <div class="lp-portal-body">
+                    <h3>Admin Portal</h3>
+                    <p>Monitor platform activity, manage users and courses and view overall system statistics.</p>
+                    <a href="/Account/Login?role=Admin" class="lp-portal-btn">Admin Login <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <p class="lp-register lp-reveal">New student or professor? <a href="/Account/Register">Create an account</a></p>
+    </section>
+
+    <!-- CONTACT / CALL TO ACTION -->
+
+    <section class="lp-cta" id="contact">
+        <div class="lp-cta-inner lp-reveal">
+            <h2>Let's improve learning together</h2>
+            <p>AIFA brings student voices and academic insights together to support a better learning experience.</p>
+            <a href="#portals" class="lp-cta-btn">Explore AIFA portals <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="lp-footer">
+        <div class="lp-footer-grid">
+            <div>
+                <a href="#home" class="lp-brand is-light"><span><i class="fa-solid fa-leaf"></i></span> AIFA</a>
+                <p>Anonymous Interactive Feedback Analyzer &mdash; honest feedback, better lectures.</p>
+            </div>
+            <div>
+                <h4>Explore</h4>
+                <a href="#about">About</a><a href="#features">Features</a><a href="#how">How it works</a>
+            </div>
+            <div>
+                <h4>Portals</h4>
+                <a href="/Account/Login?role=Student">Student</a><a href="/Account/Login?role=Professor">Professor</a><a href="/Account/Login?role=Admin">Administrator</a>
+            </div>
+        </div>
+        <div class="lp-footer-bottom">&copy; 2026 AIFA. All rights reserved.</div>
+    </footer>
+
+    <a href="#home" class="lp-top" id="lpTop" aria-label="Back to top"><i class="fa-solid fa-chevron-up"></i></a>
+
+    <script src="@Url.Content("~/js/landing.js")" asp-append-version="true"></script>
+
+</body>
+</html>

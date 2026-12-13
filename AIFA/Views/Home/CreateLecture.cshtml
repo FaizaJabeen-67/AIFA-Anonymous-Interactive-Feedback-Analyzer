@@ -1,0 +1,85 @@
+﻿@model AIFA.Models.Lecture
+
+@{
+    ViewData["Title"] = "Add New Lecture";
+}
+
+<div class="manage-page">
+    <div class="manage-heading">
+        <div>
+            <span class="manage-eyebrow">PROFESSOR WORKSPACE / LECTURES</span>
+            <h1>Add a New Lecture</h1>
+            <p>Add a lecture and associate it with one of your courses.</p>
+        </div>
+        <a asp-action="Lectures" class="manage-secondary-btn"><i class="fa-solid fa-arrow-left"></i> Back to Lectures</a>
+    </div>
+
+    <div class="manage-form-layout">
+        <div class="manage-form-visual manage-lecture-visual">
+            <div class="manage-visual-overlay">
+                <span>MAKE EVERY LECTURE COUNT</span>
+                <h2>Turn every class into an opportunity to improve.</h2>
+                <p>Organize your teaching sessions and collect meaningful student feedback.</p>
+                <div class="manage-visual-mark"><i class="fa-solid fa-person-chalkboard"></i></div>
+            </div>
+        </div>
+
+        <section class="manage-form-panel">
+            <div class="manage-form-title">
+                <span class="manage-form-icon"><i class="fa-solid fa-chalkboard"></i></span>
+                <div><h2>Lecture Information</h2><p>Complete the lecture details.</p></div>
+            </div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="manage-error">@ViewBag.Error</div>
+            }
+
+            <form asp-action="CreateLecture" method="post" class="manage-form">
+                @Html.AntiForgeryToken()
+
+                <div class="manage-field">
+                    <label for="LectureTitle">Lecture Title</label>
+                    <input id="LectureTitle" name="LectureTitle" class="form-control"
+                           placeholder="e.g. Introduction to OOP" required />
+                </div>
+
+                <div class="manage-field">
+                    <label for="CourseId">Select Course</label>
+                    <select id="CourseId" name="CourseId" class="form-control" required>
+                        <option value="">Choose a course</option>
+                        @foreach (var course in (List<AIFA.Models.Course>)ViewBag.Courses)
+                        {
+                            <option value="@course.Id">@course.CourseName (@course.CourseCode)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="manage-field">
+                    <label for="Topic">Lecture Topic</label>
+                    <input id="Topic" name="Topic" class="form-control"
+                           placeholder="e.g. Classes and Objects" required />
+                </div>
+
+                <div class="manage-field">
+                    <label for="LectureDate">Lecture Date</label>
+                    <input id="LectureDate" type="date" name="LectureDate"
+                           class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                </div>
+
+                <div class="manage-field">
+                    <label for="Description">Description <span>(optional)</span></label>
+                    <textarea id="Description" name="Description" class="form-control"
+                              rows="3" placeholder="Briefly describe the lecture..."></textarea>
+                </div>
+
+                <div class="manage-form-actions">
+                    <a asp-action="Lectures" class="manage-cancel-btn">Cancel</a>
+                    <button type="submit" class="manage-primary-btn">
+                        <i class="fa-solid fa-check"></i> Save Lecture
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>

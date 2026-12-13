@@ -1,0 +1,89 @@
+
+@model List<AIFA.Models.Course>
+@using AIFA.Models
+
+@{
+    ViewData["Title"] = "Course Performance Heatmap";
+    var feedback = ViewBag.FeedbackList as List<Feedback> ?? new List<Feedback>();
+}
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">AIFA • LEARNING SPACE</span>
+        <h1>Every course has a story.</h1>
+        <p>Explore courses, understand learning patterns, and grow better teaching experiences.</p>
+    </div>
+
+    <div class="organic-art"></div>
+    <div class="organic-circle one"></div>
+    <div class="organic-circle two"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+<div class="dashboard">
+    <h1>Course Performance Heatmap</h1>
+    <p>Review student feedback performance across your courses.</p>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="content-card">
+            <h3>No courses available</h3>
+            <p>Create courses and add student feedback to see performance.</p>
+        </div>
+    }
+    else
+    {
+        <div class="content-card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Responses</th>
+                        <th>Average Rating</th>
+                        <th>Performance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in Model)
+                    {
+                        var courseFeedback = feedback
+                            .Where(f => f.CourseName == course.CourseName)
+                            .ToList();
+
+                        var average = courseFeedback.Count > 0
+                            ? courseFeedback.Average(f =>
+                                (f.UnderstandingRating + f.PaceRating +
+                                 f.ExamplesRating + f.MaterialRating +
+                                 f.InteractionRating) / 5.0)
+                            : 0;
+
+                        <tr>
+                            <td>@course.CourseName</td>
+                            <td>@courseFeedback.Count</td>
+                            <td>
+                                @(courseFeedback.Count > 0 ? average.ToString("0.0") + " / 5" : "No data")
+                            </td>
+                            <td>
+                                @if (courseFeedback.Count == 0)
+                                {
+                                    <span>No feedback</span>
+                                }
+                                else if (average >= 4)
+                                {
+                                    <span class="status-chip strong">Strong</span>
+                                }
+                                else if (average >= 3)
+                                {
+                                    <span class="status-chip moderate">Moderate</span>
+                                }
+                                else
+                                {
+                                    <span class="status-chip attention">Needs attention</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+

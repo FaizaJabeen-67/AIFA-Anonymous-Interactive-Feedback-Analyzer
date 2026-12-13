@@ -1,0 +1,50 @@
+@model AIFA.ViewModels.RegisterViewModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Create account";
+}
+
+<div class="ax-auth-card">
+    <aside class="ax-auth-side">
+        <a class="ax-auth-logo" asp-controller="Landing" asp-action="Index"><span><i class="fa-solid fa-leaf"></i></span><strong>AIFA</strong></a>
+        <h1>Join AIFA</h1>
+        <p>Students share anonymous feedback. Professors see clear, actionable insights.</p>
+        <img src="~/images/analytics.svg" alt="Analytics illustration" />
+        <ul class="ax-auth-points">
+            <li><i class="fa-solid fa-circle-check"></i> Your feedback stays anonymous</li>
+            <li><i class="fa-solid fa-circle-check"></i> Enrol with a course code</li>
+            <li><i class="fa-solid fa-circle-check"></i> Insights that improve lectures</li>
+        </ul>
+    </aside>
+
+    <section class="ax-auth-form">
+        <h2>Create your account</h2>
+        <p class="ax-sub">Student and professor registration. Administrator accounts are created by an existing administrator.</p>
+
+        <form asp-controller="Account" asp-action="Register" method="post">
+            <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+            <div class="ax-field mb-3"><label asp-for="FullName">Full name</label><input asp-for="FullName" class="ax-input" autocomplete="name" /><span asp-validation-for="FullName" class="ax-field-error"></span></div>
+            <div class="ax-field mb-3"><label asp-for="Email">Email address</label><input asp-for="Email" class="ax-input" autocomplete="username" /><span asp-validation-for="Email" class="ax-field-error"></span></div>
+            <div class="ax-field mb-3">
+                <label asp-for="Role">I am a</label>
+                <select asp-for="Role" class="ax-select"><option value="Student">Student</option><option value="Professor">Professor</option></select>
+                <span asp-validation-for="Role" class="ax-field-error"></span>
+            </div>
+            <div class="ax-form-grid mb-3">
+                <div class="ax-field"><label asp-for="Password">Password</label><input asp-for="Password" class="ax-input" autocomplete="new-password" /><span asp-validation-for="Password" class="ax-field-error"></span></div>
+                <div class="ax-field"><label asp-for="ConfirmPassword">Confirm password</label><input asp-for="ConfirmPassword" class="ax-input" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="ax-field-error"></span></div>
+            </div>
+            <div class="ax-help mb-3">At least 8 characters with upper-case, lower-case, a digit and a symbol.</div>
+
+            <button type="submit" class="ax-btn ax-btn-primary ax-btn-lg w-100"><i class="fa-solid fa-user-plus"></i> Create account</button>
+        </form>
+
+        <div class="ax-auth-links">
+            <div>Already registered? <a asp-controller="Account" asp-action="Login">Sign in</a></div>
+            <a class="ax-back-home" asp-controller="Landing" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> Back to welcome page</a>
+        </div>
+    </section>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

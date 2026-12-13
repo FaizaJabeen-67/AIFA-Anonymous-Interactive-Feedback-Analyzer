@@ -1,0 +1,275 @@
+﻿@using AIFA.Models
+
+@{
+    ViewData["Title"] = "Professor Dashboard";
+
+    var recentFeedback = ViewBag.RecentFeedback as List<Feedback>
+                         ?? new List<Feedback>();
+
+    var totalFeedback = (int)ViewBag.TotalFeedback;
+    var totalCourses = (int)ViewBag.TotalCourses;
+    var totalLectures = (int)ViewBag.TotalLectures;
+    var warningCount = (int)ViewBag.WarningCount;
+    var averageRating = (double)ViewBag.AverageRating;
+}
+
+<div class="prof-dashboard">
+
+    <section class="prof-welcome">
+        <div>
+            <span class="prof-eyebrow">YOUR TEACHING INTELLIGENCE WORKSPACE</span>
+            <h1>Welcome back, <span>Professor.</span></h1>
+            <p>Understand your students better. Turn feedback into meaningful improvements.</p>
+        </div>
+
+        <a href="/Home/Courses" class="prof-primary-btn">
+            <i class="fa-solid fa-plus"></i> Manage Courses
+        </a>
+    </section>
+
+    <section class="prof-hero">
+        <div class="prof-hero-content">
+            <span class="prof-hero-tag">
+                <i class="fa-solid fa-chart-line"></i>
+                TEACHING INSIGHTS
+            </span>
+
+            <h2>Better insights.<br />Better lectures.</h2>
+
+            <p>
+                Review anonymous student feedback, discover learning
+                difficulties and identify opportunities to improve your teaching.
+            </p>
+
+            <a href="/Home/FeedbackOverview" class="prof-hero-btn">
+                Explore Feedback <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="prof-hero-image">
+            <img src="~/images/professor-hero.jpg"
+                 alt="Professor teaching students in a classroom" />
+        </div>
+    </section>
+
+    <section class="prof-stat-grid">
+
+        <div class="prof-stat-card">
+            <div class="prof-stat-icon emerald">
+                <i class="fa-solid fa-comments"></i>
+            </div>
+            <div>
+                <span>Total Responses</span>
+                <h2>@totalFeedback</h2>
+                <small>Anonymous submissions</small>
+            </div>
+        </div>
+
+        <div class="prof-stat-card">
+            <div class="prof-stat-icon blue">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <span>Active Courses</span>
+                <h2>@totalCourses</h2>
+                <small>Courses in the system</small>
+            </div>
+        </div>
+
+        <div class="prof-stat-card">
+            <div class="prof-stat-icon violet">
+                <i class="fa-solid fa-chalkboard"></i>
+            </div>
+            <div>
+                <span>Total Lectures</span>
+                <h2>@totalLectures</h2>
+                <small>Created lecture sessions</small>
+            </div>
+        </div>
+
+        <div class="prof-stat-card">
+            <div class="prof-stat-icon amber">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div>
+                <span>Average Rating</span>
+                <h2>@averageRating.ToString("0.0") <small>/ 5</small></h2>
+                <small>Across five feedback categories</small>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="prof-content-grid">
+
+        <div class="prof-panel">
+            <div class="prof-panel-heading">
+                <div>
+                    <span class="prof-eyebrow">STUDENT EXPERIENCE</span>
+                    <h2>Feedback overview</h2>
+                    <p>Average ratings across feedback categories</p>
+                </div>
+                <a href="/Home/FeedbackOverview">View details</a>
+            </div>
+
+            @if (recentFeedback.Any())
+            {
+                // Averages over ALL feedback of this professor's courses (database), not just the latest rows.
+                var summary = (AIFA.ViewModels.StatisticsSummary)ViewBag.Summary;
+                var categories = summary.Categories
+                    .Select(c => new { Name = c.Name, Value = c.Average })
+                    .ToArray();
+
+                foreach (var category in categories)
+                {
+                    <div class="prof-rating-row">
+                        <div class="prof-rating-label">
+                            <span>@category.Name</span>
+                            <strong>@category.Value.ToString("0.0") / 5</strong>
+                        </div>
+                        <div class="prof-progress">
+                            <div style="width:@((category.Value / 5.0 * 100).ToString("0"))%"></div>
+                        </div>
+                    </div>
+                }
+                <small class="prof-chart-note">
+                    Ratings above are calculated from the six most recent feedback submissions.
+                </small>
+            }
+            else
+            {
+                <div class="prof-empty">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <h3>Your insights will appear here</h3>
+                    <p>Once students submit feedback, category ratings will be displayed.</p>
+                </div>
+            }
+        </div>
+
+        <div class="prof-panel prof-warning-panel">
+            <div class="prof-panel-heading">
+                <div>
+                    <span class="prof-eyebrow">ATTENTION REQUIRED</span>
+                    <h2>Early warnings</h2>
+                    <p>Feedback indicating possible learning difficulties</p>
+                </div>
+                <i class="fa-solid fa-triangle-exclamation prof-warning-heading-icon"></i>
+            </div>
+
+            <div class="prof-warning-number">
+                @warningCount
+            </div>
+
+            <h3>Responses requiring attention</h3>
+
+            <p>
+                This count includes feedback with a rating below 3
+                in any category or a request for re-explanation.
+            </p>
+
+            <a href="/Home/EarlyWarnings">
+                Review warnings <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+    </section>
+
+    <section class="prof-panel prof-recent-panel">
+
+        <div class="prof-panel-heading">
+            <div>
+                <span class="prof-eyebrow">LATEST ACTIVITY</span>
+                <h2>Recent feedback</h2>
+                <p>Latest anonymous student submissions</p>
+            </div>
+
+            <a href="/Home/FeedbackOverview">View all feedback</a>
+        </div>
+
+        @if (recentFeedback.Any())
+        {
+            <div class="prof-table-wrap">
+                <table class="prof-table">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Lecture</th>
+                            <th>Understanding</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in recentFeedback)
+                        {
+                            var needsAttention =
+                                item.UnderstandingRating < 3 ||
+                                item.PaceRating < 3 ||
+                                item.ExamplesRating < 3 ||
+                                item.MaterialRating < 3 ||
+                                item.InteractionRating < 3 ||
+                                item.RequiresReExplanation;
+
+                            <tr>
+                                <td>@item.CourseName</td>
+                                <td>@item.LectureTitle</td>
+                                <td>
+                                    <span class="prof-rating-pill">
+                                        @item.UnderstandingRating / 5
+                                    </span>
+                                </td>
+                                <td>@item.SubmittedAt.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @if (needsAttention)
+                                    {
+                                        <span class="prof-status warning">Needs attention</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="prof-status positive">Positive</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="prof-empty">
+                <i class="fa-regular fa-comments"></i>
+                <h3>No feedback submissions yet</h3>
+                <p>Student feedback will appear in this table when submitted.</p>
+            </div>
+        }
+
+    </section>
+
+    <section class="prof-quick-links">
+        <a href="/Home/Courses">
+            <i class="fa-solid fa-book-open"></i>
+            <span><strong>Courses</strong><small>Manage your courses</small></span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+        <a href="/Home/Lectures">
+            <i class="fa-solid fa-chalkboard"></i>
+            <span><strong>Lectures</strong><small>Manage lecture sessions</small></span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+        <a href="/Home/AISummary">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span><strong>AI Summary</strong><small>Explore feedback patterns</small></span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+        <a href="/Home/CourseHeatmap">
+            <i class="fa-solid fa-chart-column"></i>
+            <span><strong>Course Heatmap</strong><small>Compare course performance</small></span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </section>
+
+</div>

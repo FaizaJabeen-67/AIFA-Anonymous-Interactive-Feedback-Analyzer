@@ -1,0 +1,57 @@
+@{
+    var c = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var a = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string On(string controller, string? action = null) =>
+        c == controller && (action == null || a == action) ? "active" : "";
+}
+
+<div class="sidebar-label">PROFESSOR WORKSPACE</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="Home" asp-action="Index" class="@On("Home", "Index")">
+        <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+    </a>
+    <a asp-controller="Home" asp-action="Courses" class="@On("Home", "Courses")">
+        <i class="fa-solid fa-book-open"></i><span>Courses</span>
+    </a>
+    <a asp-controller="Home" asp-action="Lectures" class="@On("Home", "Lectures")">
+        <i class="fa-solid fa-chalkboard"></i><span>Lectures</span>
+    </a>
+    <a asp-controller="Home" asp-action="FeedbackOverview" class="@On("Home", "FeedbackOverview")">
+        <i class="fa-regular fa-comments"></i><span>Feedback Overview</span>
+    </a>
+    <a asp-controller="Home" asp-action="Statistics" class="@On("Home", "Statistics")">
+        <i class="fa-solid fa-chart-line"></i><span>Statistics</span>
+    </a>
+</nav>
+
+<div class="sidebar-label">INTELLIGENCE</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="Home" asp-action="AISummary" class="@On("Home", "AISummary")">
+        <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Summary</span>
+    </a>
+    <a asp-controller="Home" asp-action="LectureComparison" class="@On("Home", "LectureComparison")">
+        <i class="fa-solid fa-scale-balanced"></i><span>Lecture Comparison</span>
+    </a>
+    <a asp-controller="Home" asp-action="CourseHeatmap" class="@On("Home", "CourseHeatmap")">
+        <i class="fa-solid fa-chart-column"></i><span>Course Heatmap</span>
+    </a>
+    <a asp-controller="Home" asp-action="EarlyWarnings" class="@On("Home", "EarlyWarnings")">
+        <i class="fa-solid fa-triangle-exclamation"></i><span>Early Warnings</span>
+    </a>
+    <a asp-controller="Home" asp-action="Notifications" class="@On("Home", "Notifications")">
+        <i class="fa-regular fa-bell"></i><span>Notifications</span>
+    </a>
+</nav>
+
+<div class="sidebar-label">ACCOUNT</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="Account" asp-action="Profile" class="@On("Account", "Profile")">
+        <i class="fa-solid fa-user"></i><span>My Profile</span>
+    </a>
+    <a asp-controller="Landing" asp-action="Index">
+        <i class="fa-solid fa-globe"></i><span>Main Welcome Page</span>
+    </a>
+</nav>

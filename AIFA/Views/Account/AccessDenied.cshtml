@@ -1,0 +1,15 @@
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Access denied";
+}
+<div class="ax-auth-card" style="max-width:760px;grid-template-columns:1fr">
+    <section class="ax-auth-form text-center">
+        <div class="ax-modal-icon is-danger"><i class="fa-solid fa-lock"></i></div>
+        <h2>Access denied</h2>
+        <p class="ax-sub">Your account does not have permission to open this page. Sign in with the correct portal account.</p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a asp-controller="Landing" asp-action="Index" class="ax-btn ax-btn-primary"><i class="fa-solid fa-house"></i> Welcome page</a>
+            <a asp-controller="Account" asp-action="Login" class="ax-btn ax-btn-ghost"><i class="fa-solid fa-right-to-bracket"></i> Sign in</a>
+        </div>
+    </section>
+</div>

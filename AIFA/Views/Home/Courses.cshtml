@@ -1,0 +1,181 @@
+﻿
+@model List<AIFA.Models.Course>
+
+@{
+    ViewData["Title"] = "Course Management";
+}
+
+<div class="manage-page">
+
+    <div class="manage-heading">
+        <div>
+            <span class="manage-eyebrow">PROFESSOR WORKSPACE / ACADEMICS</span>
+            <h1>Course Management</h1>
+            <p>Organize your courses and keep your teaching workspace structured.</p>
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="CreateCourse"
+           class="manage-primary-btn">
+            <i class="fa-solid fa-plus"></i> Add New Course
+        </a>
+    </div>
+
+    <!-- COURSE STATISTICS -->
+
+    <div class="manage-stats">
+
+        <div class="manage-stat-card">
+            <span class="manage-stat-icon">
+                <i class="fa-solid fa-book-open"></i>
+            </span>
+            <div>
+                <p>Total Courses</p>
+                <h2>@Model.Count</h2>
+                <small>Courses in your workspace</small>
+            </div>
+        </div>
+
+        <div class="manage-stat-card">
+            <span class="manage-stat-icon">
+                <i class="fa-solid fa-layer-group"></i>
+            </span>
+            <div>
+                <p>Academic Semesters</p>
+                <h2>@Model.Select(c => c.Semester).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Count()</h2>
+                <small>Semesters represented</small>
+            </div>
+        </div>
+
+        <div class="manage-stat-card">
+            <span class="manage-stat-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </span>
+            <div>
+                <p>Course Catalogue</p>
+                <h2>@Model.Count</h2>
+                <small>Available course records</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- COURSE COLLECTION -->
+
+    <section class="manage-panel">
+
+        <div class="manage-panel-heading">
+            <div>
+                <h2>Your Courses</h2>
+                <p>View and update the courses you have added.</p>
+            </div>
+
+            <span class="manage-count">@Model.Count courses</span>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="manage-empty">
+
+                <div class="manage-empty-icon">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+
+                <h3>No courses yet</h3>
+
+                <p>
+                    Add your first course to start building your academic workspace.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="CreateCourse"
+                   class="manage-primary-btn">
+                    <i class="fa-solid fa-plus"></i> Add a Course
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="course-management-grid">
+
+                @foreach (var course in Model)
+                {
+                    <article class="course-management-card">
+
+                        <div class="course-management-image">
+
+                            @if (!string.IsNullOrWhiteSpace(course.ImagePath))
+                            {
+                                <img src="@course.ImagePath"
+                                     alt="@course.CourseName"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="course-image-placeholder">
+                                    <i class="fa-solid fa-book-open"></i>
+                                </div>
+                            }
+
+                            <span class="course-semester-badge">
+                                @course.Semester
+                            </span>
+
+                        </div>
+
+                        <div class="course-management-content">
+
+                            <span class="manage-code">
+                                @course.CourseCode
+                            </span>
+
+                            <h3>@course.CourseName</h3>
+
+                            <p class="course-management-description">
+                                @(string.IsNullOrWhiteSpace(course.Description)
+                                    ? "No course description has been added yet."
+                                    : course.Description)
+                            </p>
+
+                            <div class="course-management-actions">
+
+                                <a asp-controller="Home"
+                                   asp-action="EditCourse"
+                                   asp-route-id="@course.Id"
+                                   class="manage-edit-btn">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </a>
+
+                                <form asp-controller="Home"
+                                      asp-action="DeleteCourse"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure you want to delete this course?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@course.Id" />
+
+                                    <button type="submit"
+                                            class="manage-delete-btn"
+                                            title="Delete course">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+    </section>
+
+</div>

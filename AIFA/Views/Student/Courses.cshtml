@@ -1,0 +1,60 @@
+@model List<AIFA.Models.Course>
+@{
+    ViewData["Title"] = "My Courses";
+}
+
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">YOUR LEARNING JOURNEY</span>
+        <h1>Explore your courses.</h1>
+        <p>Discover the courses and subjects available in AIFA.</p>
+    </div>
+    <div class="organic-art"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+
+<div class="student-course-grid">
+    @if (Model.Any())
+    {
+        var fallbackCourseImages = new[]
+        {
+            "/images/programming-course.jpg",
+            "/images/data-structures-course.jpg",
+            "/images/web-technology-course.jpg",
+            "/images/ai-course.jpg"
+        };
+        var imageIndex = 0;
+
+        foreach (var course in Model)
+        {
+            var courseImage = !string.IsNullOrWhiteSpace(course.ImagePath)
+                ? course.ImagePath
+                : fallbackCourseImages[imageIndex % fallbackCourseImages.Length];
+
+            <div class="visual-card course-visual">
+                <div class="course-art">
+                    <img src="@courseImage" alt="@course.CourseName" />
+                    <span class="course-leaf">✿</span>
+                </div>
+                <span class="course-tag">@course.CourseCode</span>
+                <h3>@course.CourseName</h3>
+                <p>@course.Description</p>
+                <div class="course-meta">
+                    <span><i class="fa-solid fa-graduation-cap"></i> @course.Semester</span>
+                </div>
+                <a href="/Student/Lectures" class="btn organic-btn">
+                    View Lectures
+                </a>
+            </div>
+
+            imageIndex++;
+        }
+    }
+    else
+    {
+        <div class="visual-card">
+            <partial name="_EmptyState" model='new[] { "No courses yet", "Enroll with a course code from your professor to see it here.", "/images/empty-courses.svg" }' />
+            <a asp-controller="Student" asp-action="Enroll" class="btn organic-btn">Enroll in a course</a>
+        </div>
+    }
+</div>

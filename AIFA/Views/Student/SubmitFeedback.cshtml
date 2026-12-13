@@ -1,0 +1,260 @@
+﻿@model AIFA.Models.Feedback
+@using AIFA.Models
+
+@{
+    ViewData["Title"] = "Anonymous Feedback";
+
+    var lectures = ViewBag.Lectures as List<Lecture>
+        ?? new List<Lecture>();
+}
+
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">YOUR VOICE MATTERS</span>
+        <h1>Help learning grow.</h1>
+        <p>Your honest feedback helps improve teaching and the classroom experience.</p>
+    </div>
+    <div class="organic-art"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+
+<div class="feedback-form-card">
+
+    <div class="botanical-heading">
+        <i class="fa-solid fa-seedling"></i>
+        <h2>Share Your Experience</h2>
+    </div>
+
+    <div class="organic-divider"></div>
+
+    <div class="privacy-note">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div>
+            <strong>Your feedback is anonymous.</strong>
+            <p>Your name and student ID are not stored with this submission.</p>
+        </div>
+    </div>
+
+    @if (!lectures.Any())
+    {
+        <div class="alert alert-warning">
+            You are not enrolled in any course with available lectures.
+            Please enroll in a course first.
+        </div>
+    }
+    else
+    {
+        <div id="feedbackMessage" class="alert d-none"
+             role="alert"></div>
+
+        <form id="feedbackForm">
+
+            <div class="mb-4">
+                <label class="form-label">Select Lecture</label>
+
+                <select name="LectureId"
+                        class="form-select"
+                        required>
+                    <option value="">Choose a lecture</option>
+
+                    @foreach (var lecture in lectures)
+                    {
+                        if (Model.LectureId == lecture.Id)
+                        {
+                            <option value="@lecture.Id" selected>
+                                @lecture.CourseName — @lecture.LectureTitle
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@lecture.Id">
+                                @lecture.CourseName — @lecture.LectureTitle
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <p class="rating-instruction">
+                Rate each area from 1 (Needs improvement) to 5 (Excellent).
+            </p>
+
+            <div class="rating-question">
+                <label>1. How well did you understand the lecture?</label>
+                <select name="UnderstandingRating" class="form-select" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="rating-question">
+                <label>2. Was the lecture pace comfortable?</label>
+                <select name="PaceRating" class="form-select" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="rating-question">
+                <label>3. Were examples helpful?</label>
+                <select name="ExamplesRating" class="form-select" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="rating-question">
+                <label>4. Was the learning material useful?</label>
+                <select name="MaterialRating" class="form-select" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="rating-question">
+                <label>5. Was there enough classroom interaction?</label>
+                <select name="InteractionRating" class="form-select" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">
+                    Additional Comments (Optional)
+                </label>
+
+                <textarea name="Comment"
+                          class="form-control"
+                          rows="4"
+                          maxlength="2000"
+                          placeholder="Share suggestions or describe your learning experience..."></textarea>
+            </div>
+
+            <div class="reexplain-option">
+                <input type="checkbox"
+                       name="RequiresReExplanation"
+                       value="true"
+                       id="reExplain" />
+
+                <label for="reExplain">
+                    I would like this topic to be explained again.
+                </label>
+            </div>
+
+            <button type="submit"
+                    id="submitFeedbackButton"
+                    class="btn organic-btn submit-feedback-btn">
+                Submit Anonymous Feedback
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("feedbackForm");
+
+            if (!form) return;
+
+            const button = document.getElementById(
+                "submitFeedbackButton");
+
+            const message = document.getElementById(
+                "feedbackMessage");
+
+            form.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                if (!form.reportValidity()) return;
+
+                button.disabled = true;
+                button.innerHTML = "Submitting...";
+
+                message.className = "alert d-none";
+
+                const formData = new FormData(form);
+
+                const payload = {
+                    lectureId: Number(formData.get("LectureId")),
+                    understandingRating: Number(
+                        formData.get("UnderstandingRating")),
+                    paceRating: Number(
+                        formData.get("PaceRating")),
+                    examplesRating: Number(
+                        formData.get("ExamplesRating")),
+                    materialRating: Number(
+                        formData.get("MaterialRating")),
+                    interactionRating: Number(
+                        formData.get("InteractionRating")),
+                    comment: formData.get("Comment") || "",
+                    requiresReExplanation:
+                        document.getElementById("reExplain").checked
+                };
+
+                try {
+
+                    const response = await fetch(
+                        "/api/FeedbackApi",
+                        {
+                            method: "POST",
+                            credentials: "same-origin",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(payload)
+                        });
+
+                    const result = await response.json()
+                        .catch(() => ({}));
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.message ||
+                            "Unable to submit feedback. Please try again.");
+                    }
+
+                    message.textContent =
+                        "Your anonymous feedback was submitted successfully.";
+
+                    message.className = "alert alert-success";
+
+                    form.reset();
+
+                    window.location.href =
+                        '@Url.Action("ThankYou", "Student")';
+
+                }
+                catch (error) {
+
+                    message.textContent = error.message;
+                    message.className = "alert alert-danger";
+
+                    button.disabled = false;
+                    button.innerHTML =
+                        'Submit Anonymous Feedback <i class="fa-solid fa-arrow-right"></i>';
+                }
+            });
+        });
+    </script>
+}

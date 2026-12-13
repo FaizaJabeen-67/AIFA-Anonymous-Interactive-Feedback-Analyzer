@@ -1,0 +1,102 @@
+﻿@model List<AIFA.Models.Lecture>
+
+@{
+    ViewData["Title"] = "Lecture Management";
+}
+
+<div class="manage-page">
+    <div class="manage-heading">
+        <div>
+            <span class="manage-eyebrow">PROFESSOR WORKSPACE / ACADEMICS</span>
+            <h1>Lecture Management</h1>
+            <p>Plan, organize and manage lectures across your courses.</p>
+        </div>
+        <a asp-action="CreateLecture" class="manage-primary-btn">
+            <i class="fa-solid fa-plus"></i> Add Lecture
+        </a>
+    </div>
+
+    <div class="manage-stats">
+        <div class="manage-stat-card">
+            <span class="manage-stat-icon"><i class="fa-solid fa-chalkboard"></i></span>
+            <div><p>Total Lectures</p><h2>@Model.Count</h2><small>Lecture records created</small></div>
+        </div>
+        <div class="manage-stat-card">
+            <span class="manage-stat-icon"><i class="fa-solid fa-book-open"></i></span>
+            <div><p>Courses Covered</p><h2>@Model.Select(l => l.CourseId).Distinct().Count()</h2><small>Courses with lectures</small></div>
+        </div>
+        <div class="manage-stat-card">
+            <span class="manage-stat-icon"><i class="fa-solid fa-calendar-days"></i></span>
+            <div><p>Upcoming Lectures</p><h2>@Model.Count(l => l.LectureDate.Date >= DateTime.Today)</h2><small>Today and future dates</small></div>
+        </div>
+    </div>
+
+    <section class="manage-panel">
+        <div class="manage-panel-heading">
+            <div>
+                <h2>All Lectures</h2>
+                <p>Your lecture schedule and teaching content.</p>
+            </div>
+            <span class="manage-count">@Model.Count lectures</span>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="manage-empty">
+                <div class="manage-empty-icon"><i class="fa-solid fa-chalkboard"></i></div>
+                <h3>No lectures added yet</h3>
+                <p>Add a lecture and connect it to one of your courses.</p>
+                <a asp-action="CreateLecture" class="manage-primary-btn">Add First Lecture</a>
+            </div>
+        }
+        else
+        {
+            <div class="manage-table-wrap">
+                <table class="manage-table">
+                    <thead>
+                        <tr>
+                            <th>Lecture</th>
+                            <th>Course</th>
+                            <th>Topic</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var lecture in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="manage-course-name">
+                                    <span class="manage-row-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+                                    <strong>@lecture.LectureTitle</strong>
+                                </div>
+                            </td>
+                            <td>@lecture.CourseName</td>
+                            <td><span class="manage-code">@lecture.Topic</span></td>
+                            <td>@lecture.LectureDate.ToString("dd MMM yyyy")</td>
+                            <td class="manage-description">@(string.IsNullOrWhiteSpace(lecture.Description) ? "—" : lecture.Description)</td>
+                            <td>
+                                <div class="manage-actions">
+                                    <a asp-action="EditLecture" asp-route-id="@lecture.Id" class="manage-edit-btn">
+                                        <i class="fa-solid fa-pen"></i> Edit
+                                    </a>
+                                    <form asp-action="DeleteLecture" method="post"
+                                          onsubmit="return confirm('Are you sure you want to delete this lecture?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@lecture.Id" />
+                                        <button type="submit" class="manage-delete-btn">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

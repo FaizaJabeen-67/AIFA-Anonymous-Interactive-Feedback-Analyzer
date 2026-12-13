@@ -1,0 +1,60 @@
+
+@model List<AIFA.Models.Feedback>
+
+@{
+    ViewData["Title"] = "Smart Notifications";
+}
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">AIFA • LEARNING SPACE</span>
+        <h1>Every course has a story.</h1>
+        <p>Explore courses, understand learning patterns, and grow better teaching experiences.</p>
+    </div>
+
+    <div class="organic-art"></div>
+    <div class="organic-circle one"></div>
+    <div class="organic-circle two"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+<div class="dashboard">
+    <h1>Smart Notifications</h1>
+    <p>Important updates generated from student feedback.</p>
+
+    <div class="content-card">
+        @if (Model == null || Model.Count == 0)
+        {
+            <h3>You're all caught up!</h3>
+            <p>No feedback notifications are available yet.</p>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                var average = (item.UnderstandingRating +
+                               item.PaceRating +
+                               item.ExamplesRating +
+                               item.MaterialRating +
+                               item.InteractionRating) / 5.0;
+
+                @if (item.RequiresReExplanation)
+                {
+                    <div class="notification-item">
+                        <strong>Re-explanation requested</strong>
+                        <p>Lecture: @item.LectureTitle</p>
+                        <small>@item.SubmittedAt.ToString("dd MMM yyyy, hh:mm tt")</small>
+                    </div>
+                }
+
+                @if (average < 3)
+                {
+                    <div class="notification-item danger">
+                        <strong>Low feedback rating detected</strong>
+                        <p>Lecture: @item.LectureTitle</p>
+                        <p>Average rating: @average.ToString("0.0") / 5</p>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+

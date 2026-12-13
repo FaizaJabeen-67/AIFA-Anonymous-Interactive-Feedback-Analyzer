@@ -1,0 +1,141 @@
+
+@model AIFA.Models.Feedback
+
+@{
+    ViewData["Title"] = "Submit Feedback";
+}
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">AIFA • LEARNING SPACE</span>
+        <h1>Every course has a story.</h1>
+        <p>Explore courses, understand learning patterns, and grow better teaching experiences.</p>
+    </div>
+
+    <div class="organic-art"></div>
+    <div class="organic-circle one"></div>
+    <div class="organic-circle two"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+<div class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <h1>Submit Anonymous Feedback</h1>
+            <p>Your feedback helps improve teaching and learning.</p>
+        </div>
+
+        <a href="/Home/FeedbackOverview" class="create-btn">
+            View Feedback
+        </a>
+    </div>
+
+    <div class="dashboard-card course-form-card">
+
+        <h3>Lecture Feedback Form</h3>
+        <p>Your identity is not requested in this form.</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="form-error">@ViewBag.Error</div>
+        }
+
+        <form action="/Home/SubmitFeedback" method="post">
+
+            <div class="form-group">
+                <label>Select Lecture</label>
+                <select name="LectureId" class="form-control" required>
+                    <option value="">Choose a lecture</option>
+
+                    @foreach (var lecture in (List<AIFA.Models.Lecture>)ViewBag.Lectures)
+                    {
+                        <option value="@lecture.Id">
+                            @lecture.LectureTitle - @lecture.CourseName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <p><strong>Rate each area from 1 to 5</strong></p>
+            <p>1 = Poor, 5 = Excellent</p>
+
+            <div class="form-group">
+                <label>Understanding</label>
+                <select name="UnderstandingRating" class="form-control" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Lecture Pace</label>
+                <select name="PaceRating" class="form-control" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Use of Examples</label>
+                <select name="ExamplesRating" class="form-control" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Learning Material</label>
+                <select name="MaterialRating" class="form-control" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Teacher Interaction</label>
+                <select name="InteractionRating" class="form-control" required>
+                    <option value="">Select rating</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Additional Comments (Optional)</label>
+                <textarea name="Comment"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Share your suggestions or concerns..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="RequiresReExplanation" value="true" />
+                    I would like this topic to be explained again.
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <a href="/Home/Index" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">
+                    Submit Feedback
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+

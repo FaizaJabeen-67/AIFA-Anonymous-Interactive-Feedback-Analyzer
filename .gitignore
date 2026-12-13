@@ -1,0 +1,28 @@
+
+# Visual Studio
+.vs/
+.vscode/
+
+# Build folders
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+
+# Temporary files
+*.tmp
+*.log
+
+# Local database files
+*.mdf
+*.ldf
+
+# Development secrets
+appsettings.Development.json
+secrets.json
+
+# Operating system files
+Thumbs.db
+.DS_Store

@@ -1,0 +1,7 @@
+@model AIFA.ViewModels.AdminUserFormViewModel
+@{ ViewData["Title"] = "Edit Account"; }
+<div class="ax-card" style="max-width:820px">
+    <div class="ax-card-head"><div><h2><i class="fa-solid fa-user-pen"></i> Edit account</h2><p>Update details, status or reset the password.</p></div></div>
+    <partial name="_UserForm" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

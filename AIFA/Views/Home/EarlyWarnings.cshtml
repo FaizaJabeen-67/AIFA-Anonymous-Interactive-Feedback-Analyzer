@@ -1,0 +1,82 @@
+
+@model List<AIFA.Models.Lecture>
+@using AIFA.Models
+
+@{
+    ViewData["Title"] = "Early Warning System";
+    var feedback = ViewBag.FeedbackList as List<Feedback>
+                   ?? new List<Feedback>();
+}
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">AIFA • LEARNING SPACE</span>
+        <h1>Every course has a story.</h1>
+        <p>Explore courses, understand learning patterns, and grow better teaching experiences.</p>
+    </div>
+
+    <div class="organic-art"></div>
+    <div class="organic-circle one"></div>
+    <div class="organic-circle two"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+<div class="dashboard">
+    <h1>Early Warning System</h1>
+    <p>Identify lectures that may require teaching improvements.</p>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="content-card">
+            <h3>No lectures available</h3>
+            <p>Add lectures to monitor their feedback.</p>
+        </div>
+    }
+    else
+    {
+        <div class="content-card">
+            @foreach (var lecture in Model)
+            {
+                var responses = feedback
+                    .Where(f => f.LectureId == lecture.Id)
+                    .ToList();
+
+                var average = responses.Count > 0
+                    ? responses.Average(f =>
+                        (f.UnderstandingRating + f.PaceRating +
+                         f.ExamplesRating + f.MaterialRating +
+                         f.InteractionRating) / 5.0)
+                    : 0;
+
+                var warnings = responses.Count(f => f.RequiresReExplanation);
+
+                <div class="warning-lecture-card">
+                    <h3>@lecture.LectureTitle</h3>
+                    <p>Course: @lecture.CourseName</p>
+                    <p>Responses: @responses.Count</p>
+
+                    @if (responses.Count == 0)
+                    {
+                        <span>No feedback received yet.</span>
+                    }
+                    else
+                    {
+                        <p>Average rating: @average.ToString("0.0") / 5</p>
+                        <p>Re-explanation requests: @warnings</p>
+
+                        @if (average < 3 || warnings >= 3)
+                        {
+                            <strong class="warning-status high">High Attention Required</strong>
+                        }
+                        else if (average < 4 || warnings > 0)
+                        {
+                            <strong class="warning-status monitor">Needs Monitoring</strong>
+                        }
+                        else
+                        {
+                            <strong class="warning-status good">Performing Well</strong>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,20 @@
+@model AIFA.ViewModels.StatisticsSummary
+@{
+    ViewData["Title"] = "Statistics";
+}
+
+<section class="ax-hero">
+    <div>
+        <span class="ax-eyebrow">YOUR TEACHING ANALYTICS</span>
+        <h1>Statistics</h1>
+        <p>Ratings, sentiment and trends for your own courses, calculated from anonymous student feedback and updated live.</p>
+    </div>
+    <div class="ax-hero-art"><img src="~/images/analytics.svg" alt="Analytics illustration" /></div>
+</section>
+
+@if (Model.TotalFeedback == 0)
+{
+    <div class="ax-card"><partial name="_EmptyState" model='new[] { "No statistics yet", "Charts appear as soon as students submit feedback for your lectures.", "/images/empty-feedback.svg" }' /></div>
+}
+
+<partial name="_StatisticsBoard" model="Model" view-data="ViewData" />

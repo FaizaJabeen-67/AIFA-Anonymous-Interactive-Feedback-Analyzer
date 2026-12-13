@@ -1,0 +1,176 @@
+@{
+    var authenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = authenticated && User.IsInRole("Admin");
+    var isProfessor = authenticated && User.IsInRole("Professor");
+    var isStudent = authenticated && User.IsInRole("Student");
+
+    var shell = isAdmin ? "admin-shell"
+              : isProfessor ? "professor-shell"
+              : isStudent ? "student-shell"
+              : "public-shell";
+
+    var portalName = isAdmin ? "Administrator Portal"
+                   : isProfessor ? "Professor Portal"
+                   : "Student Portal";
+
+    var homeController = isAdmin ? "Admin" : isProfessor ? "Home" : "Student";
+
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+
+    var fullName = User.FindFirst("FullName")?.Value;
+    var displayName = string.IsNullOrWhiteSpace(fullName)
+        ? (User.Identity?.Name ?? "User")
+        : fullName;
+    var initial = displayName.Substring(0, 1).ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle - AIFA</title>
+
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/aifa-enhancements.css" asp-append-version="true" />
+</head>
+
+<body class="@shell ax-body" data-page="@(ViewContext.RouteData.Values["controller"])-@(ViewContext.RouteData.Values["action"])">
+
+@if (authenticated && (isAdmin || isProfessor || isStudent))
+{
+    <div class="aifa-layout">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="sidebar" id="aifaSidebar">
+
+            <a class="brand" asp-controller="@homeController" asp-action="Index">
+                <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+                <div class="brand-text">
+                    <h2>AIFA</h2>
+                    <small>@(isAdmin ? "ADMINISTRATION" : "FEEDBACK INTELLIGENCE")</small>
+                </div>
+            </a>
+
+            @if (isAdmin)
+            {
+                <partial name="_NavAdmin" />
+            }
+            else if (isProfessor)
+            {
+                <partial name="_NavProfessor" />
+            }
+            else
+            {
+                <partial name="_NavStudent" />
+            }
+
+            <div class="sidebar-footer">
+                <div class="footer-leaf"><i class="fa-solid fa-seedling"></i></div>
+                <strong>@(isAdmin ? "Better Learning Starts Here" : isProfessor ? "Better Learning, Together" : "Your voice matters.")</strong>
+                <p>@(isAdmin ? "Managing better academic experiences through feedback." : isProfessor ? "Turn student feedback into meaningful improvements." : "Your feedback helps make every lecture better.")</p>
+
+                <form asp-controller="Account" asp-action="Logout" method="post" class="ax-logout-form">
+                    <button class="ax-logout-btn" type="submit" data-no-loading>
+                        <i class="fa-solid fa-right-from-bracket"></i> Sign out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="ax-sidebar-backdrop" id="aifaBackdrop"></div>
+
+        <!-- ================= MAIN ================= -->
+        <main class="main-area">
+
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="ax-menu-btn" id="aifaMenuBtn"
+                            aria-label="Toggle navigation" data-no-loading>
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <div class="topbar-heading">
+                        <span class="topbar-eyebrow">AIFA / @portalName.ToUpperInvariant()</span>
+                        <h3>@pageTitle</h3>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="status-dot"></span>
+                    <span class="portal-label">@portalName</span>
+
+                    <div class="dropdown">
+                        <button class="profile-circle ax-profile-btn" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false"
+                                title="@displayName" data-no-loading>
+                            @initial
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end ax-dropdown">
+                            <li class="ax-dropdown-head">
+                                <strong>@displayName</strong>
+                                <small>@portalName</small>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                    <i class="fa-solid fa-user"></i> My profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Landing" asp-action="Index">
+                                    <i class="fa-solid fa-house"></i> Main welcome page
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button class="dropdown-item" type="submit" data-no-loading>
+                                        <i class="fa-solid fa-right-from-bracket"></i> Sign out
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <section class="page-content ax-page">
+                <partial name="_Alerts" />
+                @RenderBody()
+            </section>
+
+            <footer class="aifa-footer">
+                &copy; @DateTime.Now.Year AIFA &mdash; Anonymous Interactive Feedback Analyzer
+            </footer>
+        </main>
+    </div>
+
+    <partial name="_ConfirmModal" />
+    <div id="aifa-notification-stack" class="ax-toast-stack" aria-live="polite"></div>
+}
+else
+{
+    <main class="public-content ax-page">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+
+@if (isProfessor || isAdmin)
+{
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/aifa-realtime.js" asp-append-version="true"></script>
+}
+
+@await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

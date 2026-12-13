@@ -1,0 +1,20 @@
+@* Shared confirmation dialog. Any <form data-confirm="..."> opens it before submitting. *@
+<div class="modal fade ax-modal" id="aifaConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="ax-modal-icon" id="aifaConfirmIcon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h4 id="aifaConfirmTitle">Are you sure?</h4>
+                <p id="aifaConfirmText" class="text-muted mb-0"></p>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pb-4">
+                <button type="button" class="ax-btn ax-btn-ghost" data-bs-dismiss="modal" data-no-loading>
+                    <i class="fa-solid fa-xmark"></i> Cancel
+                </button>
+                <button type="button" class="ax-btn ax-btn-danger" id="aifaConfirmOk" data-no-loading>
+                    <i class="fa-solid fa-check"></i> <span id="aifaConfirmOkText">Yes, continue</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

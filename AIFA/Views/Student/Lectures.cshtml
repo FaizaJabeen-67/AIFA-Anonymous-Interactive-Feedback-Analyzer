@@ -1,0 +1,50 @@
+﻿@model List<AIFA.Models.Lecture>
+@{
+    ViewData["Title"] = "Lectures";
+}
+
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">KEEP LEARNING</span>
+        <h1>Explore your lectures.</h1>
+        <p>Review lecture topics and share feedback about your learning experience.</p>
+    </div>
+    <div class="organic-art"></div>
+    <i class="fa-solid fa-seedling botanical-decoration"></i>
+</div>
+
+<div class="student-lecture-list">
+    @if (Model.Any())
+    {
+        @foreach (var lecture in Model)
+        {
+            <div class="visual-card lecture-card">
+                <div class="lecture-symbol">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+
+                <div class="lecture-information">
+                    <span class="course-tag">@lecture.CourseName</span>
+                    <h3>@lecture.LectureTitle</h3>
+                    <p>@lecture.Topic</p>
+                    <small>
+                        <i class="fa-regular fa-calendar"></i>
+                        @lecture.LectureDate.ToString("dd MMM yyyy")
+                    </small>
+                    <p>@lecture.Description</p>
+                </div>
+
+                <a href="/Student/SubmitFeedback?lectureId=@lecture.Id"
+                   class="btn organic-btn">
+                    Give Feedback
+                </a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="visual-card">
+            <partial name="_EmptyState" model='new[] { "No lectures available", "New lectures will appear here when they are added.", "/images/empty-courses.svg" }' />
+        </div>
+    }
+</div>

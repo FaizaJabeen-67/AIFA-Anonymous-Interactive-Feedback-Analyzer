@@ -1,0 +1,90 @@
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Sign in";
+
+    var requested = (ViewBag.Role as string ?? string.Empty).Trim();
+    var validRoles = new[] { "Student", "Professor", "Admin" };
+    var selectedRole = validRoles.FirstOrDefault(r => string.Equals(r, requested, StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
+    var email = ViewBag.Email as string ?? string.Empty;
+    var roleIcon = selectedRole == "Admin" ? "fa-user-shield" : selectedRole == "Professor" ? "fa-chalkboard-user" : "fa-graduation-cap";
+}
+
+<div class="ax-auth-card">
+    <aside class="ax-auth-side">
+        <a class="ax-auth-logo" asp-controller="Landing" asp-action="Index"><span><i class="fa-solid fa-leaf"></i></span><strong>AIFA</strong></a>
+        <h1>Welcome back</h1>
+        <p>Anonymous Interactive Feedback Analyzer turns honest student feedback into better lectures.</p>
+        <img src="~/images/login-illustration.svg" alt="Secure sign in illustration" />
+        <ul class="ax-auth-points">
+            <li><i class="fa-solid fa-circle-check"></i> Anonymous, secure feedback</li>
+            <li><i class="fa-solid fa-circle-check"></i> Real-time analytics</li>
+            <li><i class="fa-solid fa-circle-check"></i> Separate student, professor and admin portals</li>
+        </ul>
+    </aside>
+
+    <section class="ax-auth-form">
+        @if (selectedRole != "")
+        {
+            <span class="ax-role-badge"><i class="fa-solid @roleIcon"></i> @selectedRole.ToUpperInvariant() PORTAL</span>
+        }
+        <h2>Sign in</h2>
+        <p class="ax-sub">Enter your account details to continue.</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="ax-alert ax-alert-error" role="alert"><i class="fa-solid fa-circle-exclamation"></i><div>@ViewBag.Error</div></div>
+        }
+        @if (TempData["Success"] != null)
+        {
+            <div class="ax-alert ax-alert-success"><i class="fa-solid fa-circle-check"></i><div>@TempData["Success"]</div></div>
+        }
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @if (selectedRole == "")
+            {
+                <div class="ax-field mb-3">
+                    <label for="role">I am a</label>
+                    <select id="role" name="role" class="ax-select" required>
+                        <option value="">Select your role</option>
+                        <option value="Student">Student</option>
+                        <option value="Professor">Professor</option>
+                        <option value="Admin">Administrator</option>
+                    </select>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" name="role" value="@selectedRole" />
+            }
+
+            <div class="ax-field mb-3">
+                <label for="email">Email address</label>
+                <div class="ax-input-icon">
+                    <i class="fa-regular fa-envelope ax-lead"></i>
+                    <input id="email" name="email" type="email" class="ax-input" value="@email" required autocomplete="username" placeholder="name@example.com" />
+                </div>
+            </div>
+
+            <div class="ax-field mb-3">
+                <label for="password">Password</label>
+                <div class="ax-input-icon">
+                    <i class="fa-solid fa-lock ax-lead"></i>
+                    <input id="password" name="password" type="password" class="ax-input" required autocomplete="current-password" placeholder="Your password" />
+                    <button type="button" class="ax-eye" data-toggle-password="#password" data-no-loading aria-label="Show or hide password"><i class="fa-regular fa-eye"></i></button>
+                </div>
+            </div>
+
+            <label class="ax-switch mb-4"><input type="checkbox" name="rememberMe" value="true" /> <span>Remember me on this device</span></label>
+
+            <button type="submit" class="ax-btn ax-btn-primary ax-btn-lg w-100"><i class="fa-solid fa-right-to-bracket"></i> Sign in</button>
+        </form>
+
+        <div class="ax-auth-links">
+            @if (selectedRole != "Admin")
+            {
+                <div>New here? <a asp-controller="Account" asp-action="Register">Create an account</a></div>
+            }
+            <a class="ax-back-home" asp-controller="Landing" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> Back to welcome page</a>
+        </div>
+    </section>
+</div>

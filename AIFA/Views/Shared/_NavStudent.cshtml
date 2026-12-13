@@ -1,0 +1,37 @@
+@{
+    var c = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var a = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string On(string controller, string? action = null) =>
+        c == controller && (action == null || a == action) ? "active" : "";
+}
+
+<div class="sidebar-label">STUDENT WORKSPACE</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="Student" asp-action="Index" class="@On("Student", "Index")">
+        <i class="fa-solid fa-house"></i><span>Dashboard</span>
+    </a>
+    <a asp-controller="Student" asp-action="Courses" class="@On("Student", "Courses")">
+        <i class="fa-solid fa-book-open"></i><span>My Courses</span>
+    </a>
+    <a asp-controller="Student" asp-action="Enroll" class="@On("Student", "Enroll")">
+        <i class="fa-solid fa-user-plus"></i><span>Enroll in Course</span>
+    </a>
+    <a asp-controller="Student" asp-action="Lectures" class="@On("Student", "Lectures")">
+        <i class="fa-solid fa-circle-play"></i><span>Lectures</span>
+    </a>
+    <a asp-controller="Student" asp-action="SubmitFeedback" class="@On("Student", "SubmitFeedback")">
+        <i class="fa-regular fa-comment-dots"></i><span>Submit Feedback</span>
+    </a>
+</nav>
+
+<div class="sidebar-label">ACCOUNT</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="Account" asp-action="Profile" class="@On("Account", "Profile")">
+        <i class="fa-solid fa-user"></i><span>My Profile</span>
+    </a>
+    <a asp-controller="Landing" asp-action="Index">
+        <i class="fa-solid fa-globe"></i><span>Main Welcome Page</span>
+    </a>
+</nav>

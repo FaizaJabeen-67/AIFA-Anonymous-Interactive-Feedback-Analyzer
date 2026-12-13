@@ -1,0 +1,35 @@
+@model AIFA.ViewModels.ProfilePageViewModel
+@{ ViewData["Title"] = "My Profile"; }
+
+<section class="ax-hero">
+    <div class="ax-profile-card">
+        <div class="ax-profile-avatar">@(string.IsNullOrEmpty(Model.FullName) ? "?" : Model.FullName.Substring(0, 1).ToUpperInvariant())</div>
+        <div>
+            <span class="ax-eyebrow">@Model.Role.ToUpperInvariant()</span>
+            <h1>@Model.FullName</h1>
+            <p class="mb-0">@Model.Email &middot; member since @Model.CreatedAt.ToString("MMM yyyy")</p>
+        </div>
+    </div>
+    <div></div>
+</section>
+
+<div class="ax-grid-2">
+    <div class="ax-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-user-pen"></i> Personal details</h3></div></div>
+        <form asp-action="UpdateProfile" method="post">
+            <div class="ax-field mb-3"><label asp-for="FullName"></label><input asp-for="FullName" class="ax-input" /></div>
+            <div class="ax-field mb-3"><label class="ax-label">Email (used to sign in)</label><input class="ax-input" value="@Model.Email" disabled /></div>
+            <button class="ax-btn ax-btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save changes</button>
+        </form>
+    </div>
+
+    <div class="ax-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-key"></i> Change password</h3></div></div>
+        <form asp-action="ChangePassword" method="post">
+            <div class="ax-field mb-3"><label for="CurrentPassword">Current password</label><input id="CurrentPassword" name="CurrentPassword" type="password" class="ax-input" required autocomplete="current-password" /></div>
+            <div class="ax-field mb-3"><label for="NewPassword">New password</label><input id="NewPassword" name="NewPassword" type="password" class="ax-input" required minlength="8" autocomplete="new-password" /></div>
+            <div class="ax-field mb-3"><label for="ConfirmPassword">Confirm new password</label><input id="ConfirmPassword" name="ConfirmPassword" type="password" class="ax-input" required autocomplete="new-password" /></div>
+            <button class="ax-btn ax-btn-primary" type="submit"><i class="fa-solid fa-lock"></i> Update password</button>
+        </form>
+    </div>
+</div>

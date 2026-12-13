@@ -1,0 +1,223 @@
+
+@model List<AIFA.Models.Feedback>
+
+@{
+    ViewData["Title"] = "AI Summary";
+
+    int total = Model.Count;
+
+    double understanding = total > 0
+        ? Model.Average(f => (double)f.UnderstandingRating) : 0;
+
+    double pace = total > 0
+        ? Model.Average(f => (double)f.PaceRating) : 0;
+
+    double examples = total > 0
+        ? Model.Average(f => (double)f.ExamplesRating) : 0;
+
+    double material = total > 0
+        ? Model.Average(f => (double)f.MaterialRating) : 0;
+
+    double interaction = total > 0
+        ? Model.Average(f => (double)f.InteractionRating) : 0;
+
+    int reExplanation = Model.Count(f => f.RequiresReExplanation);
+
+    int comments = Model.Count(f =>
+        !string.IsNullOrWhiteSpace(f.Comment));
+
+    double overall = total > 0
+        ? (understanding + pace + examples + material + interaction) / 5
+        : 0;
+
+    var categories = new List<(string Name, double Score)>
+    {
+        ("Understanding", understanding),
+        ("Lecture Pace", pace),
+        ("Use of Examples", examples),
+        ("Learning Material", material),
+        ("Teacher Interaction", interaction)
+    };
+
+    (string Name, double Score) strongest = total > 0
+    ? categories.OrderByDescending(c => c.Score).First()
+    : ("No data", 0.0);
+
+(string Name, double Score) weakest = total > 0
+    ? categories.OrderBy(c => c.Score).First()
+    : ("No data", 0.0);
+}
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">AIFA • LEARNING SPACE</span>
+        <h1>Every course has a story.</h1>
+        <p>Explore courses, understand learning patterns, and grow better teaching experiences.</p>
+    </div>
+
+    <div class="organic-art"></div>
+    <div class="organic-circle one"></div>
+    <div class="organic-circle two"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+<div class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <h1>AI Feedback Summary</h1>
+            <p>Understand student feedback through automated analysis.</p>
+        </div>
+
+        <a href="/Home/FeedbackOverview" class="create-btn">
+            View All Feedback
+        </a>
+    </div>
+
+    @if (total == 0)
+    {
+        <div class="dashboard-card empty-state">
+            <h2>No Feedback Available</h2>
+            <p>
+                Submit feedback for your lectures first.
+                Once responses are received, AIFA will generate an analysis.
+            </p>
+
+            <a href="/Home/SubmitFeedback" class="create-btn">
+                Submit Feedback
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="stats-container">
+
+            <div class="stat-card">
+                <p>Total Responses</p>
+                <h2>@total</h2>
+                <span>Responses analyzed</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Overall Rating</p>
+                <h2>@overall.ToString("0.0") / 5</h2>
+                <span>Average across categories</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Re-explanation Requests</p>
+                <h2>@reExplanation</h2>
+                <span>Students requesting revision</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Written Comments</p>
+                <h2>@comments</h2>
+                <span>Comments analyzed</span>
+            </div>
+
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Automated Analysis</h3>
+            <p>Generated from the ratings submitted by students.</p>
+
+            <div class="form-group">
+                <label>Overall Feedback</label>
+                <h2>
+                    @if (overall >= 4)
+                    {
+                        <span>Positive Performance</span>
+                    }
+                    else if (overall >= 3)
+                    {
+                        <span>Moderate Performance</span>
+                    }
+                    else
+                    {
+                        <span>Needs Improvement</span>
+                    }
+                </h2>
+
+                <p>
+                    The overall average student rating is
+                    <strong>@overall.ToString("0.0") out of 5</strong>.
+                    This result is calculated from @total feedback responses.
+                </p>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Category Performance</h3>
+            <p>Average ratings for each teaching category.</p>
+
+            @foreach (var category in categories)
+            {
+                <div class="form-group">
+                    <label>
+                        @category.Name
+                        — @category.Score.ToString("0.0") / 5
+                    </label>
+
+                    <div class="insight-progress">
+                        <div class="insight-progress-fill"
+                             style="width:@(category.Score * 20)%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Key Findings</h3>
+
+            <div class="form-group">
+                <h4>Strongest Area</h4>
+                <p>
+                    <strong>@strongest.Name</strong>
+                    received the highest average rating of
+                    @strongest.Score.ToString("0.0") / 5.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <h4>Area Requiring Attention</h4>
+                <p>
+                    <strong>@weakest.Name</strong>
+                    received the lowest average rating of
+                    @weakest.Score.ToString("0.0") / 5.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <h4>Re-explanation Requests</h4>
+                <p>
+                    @reExplanation out of @total responses requested
+                    that a topic be explained again.
+                </p>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Student Comments</h3>
+            <p>Anonymous written suggestions submitted by students.</p>
+
+            @if (comments == 0)
+            {
+                <p>No written comments have been submitted.</p>
+            }
+            else
+            {
+                @foreach (var item in Model.Where(f =>
+                    !string.IsNullOrWhiteSpace(f.Comment)))
+                {
+                    <div class="form-group">
+                        <p>@item.Comment</p>
+                        <small>
+                            @item.LectureTitle —
+                            @item.SubmittedAt.ToString("dd MMM yyyy")
+                        </small>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>
+

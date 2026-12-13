@@ -1,0 +1,105 @@
+﻿@{
+    ViewData["Title"] = "Lecture Comparison";
+    var lectures = ViewBag.Lectures as List<AIFA.Models.Lecture>;
+    var first = ViewBag.FirstLecture as AIFA.Models.Lecture;
+    var second = ViewBag.SecondLecture as AIFA.Models.Lecture;
+    var firstFeedback = ViewBag.FirstFeedback as List<AIFA.Models.Feedback>;
+    var secondFeedback = ViewBag.SecondFeedback as List<AIFA.Models.Feedback>;
+}
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">AIFA • LEARNING SPACE</span>
+        <h1>Every course has a story.</h1>
+        <p>Explore courses, understand learning patterns, and grow better teaching experiences.</p>
+    </div>
+
+    <div class="organic-art"></div>
+    <div class="organic-circle one"></div>
+    <div class="organic-circle two"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+<div class="dashboard">
+    <h1>Lecture Comparison</h1>
+    <p>Compare student feedback between two lectures.</p>
+
+    <div class="content-card">
+        <form method="get" action="/Home/LectureComparison">
+            <label>First Lecture</label>
+            <select name="lecture1" required>
+                <option value="">Select lecture</option>
+                @foreach (var l in lectures)
+                {
+                    <option value="@l.Id" selected="@(first?.Id == l.Id)">
+                        @l.LectureTitle
+                    </option>
+                }
+            </select>
+
+            <label>Second Lecture</label>
+            <select name="lecture2" required>
+                <option value="">Select lecture</option>
+                @foreach (var l in lectures)
+                {
+                    <option value="@l.Id" selected="@(second?.Id == l.Id)">
+                        @l.LectureTitle
+                    </option>
+                }
+            </select>
+
+            <button type="submit">Compare Lectures</button>
+        </form>
+    </div>
+
+    @if (first != null && second != null)
+    {
+        <div class="content-card">
+            <h2>@first.LectureTitle vs @second.LectureTitle</h2>
+
+            @if (firstFeedback.Count == 0 || secondFeedback.Count == 0)
+            {
+                <p>Both lectures need feedback before a meaningful comparison can be displayed.</p>
+            }
+            else
+            {
+                <p>Responses: @firstFeedback.Count vs @secondFeedback.Count</p>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>@first.LectureTitle</th>
+                            <th>@second.LectureTitle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Understanding</td>
+                            <td>@firstFeedback.Average(f => f.UnderstandingRating).ToString("0.0") / 5</td>
+                            <td>@secondFeedback.Average(f => f.UnderstandingRating).ToString("0.0") / 5</td>
+                        </tr>
+                        <tr>
+                            <td>Pace</td>
+                            <td>@firstFeedback.Average(f => f.PaceRating).ToString("0.0") / 5</td>
+                            <td>@secondFeedback.Average(f => f.PaceRating).ToString("0.0") / 5</td>
+                        </tr>
+                        <tr>
+                            <td>Examples</td>
+                            <td>@firstFeedback.Average(f => f.ExamplesRating).ToString("0.0") / 5</td>
+                            <td>@secondFeedback.Average(f => f.ExamplesRating).ToString("0.0") / 5</td>
+                        </tr>
+                        <tr>
+                            <td>Material</td>
+                            <td>@firstFeedback.Average(f => f.MaterialRating).ToString("0.0") / 5</td>
+                            <td>@secondFeedback.Average(f => f.MaterialRating).ToString("0.0") / 5</td>
+                        </tr>
+                        <tr>
+                            <td>Interaction</td>
+                            <td>@firstFeedback.Average(f => f.InteractionRating).ToString("0.0") / 5</td>
+                            <td>@secondFeedback.Average(f => f.InteractionRating).ToString("0.0") / 5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+</div>

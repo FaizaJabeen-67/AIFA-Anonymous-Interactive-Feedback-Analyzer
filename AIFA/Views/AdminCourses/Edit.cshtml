@@ -1,0 +1,7 @@
+@model AIFA.ViewModels.AdminCourseFormViewModel
+@{ ViewData["Title"] = "Edit Course"; }
+<div class="ax-card" style="max-width:860px">
+    <div class="ax-card-head"><div><h2><i class="fa-solid fa-pen"></i> Edit course</h2></div></div>
+    <partial name="_CourseForm" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

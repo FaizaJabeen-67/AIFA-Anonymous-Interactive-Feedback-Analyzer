@@ -1,0 +1,130 @@
+﻿
+@model List<AIFA.Models.Feedback>
+
+@{
+    ViewData["Title"] = "Feedback Overview";
+
+    double average = Model.Count > 0
+        ? Model.Average(f =>
+            (f.UnderstandingRating +
+             f.PaceRating +
+             f.ExamplesRating +
+             f.MaterialRating +
+             f.InteractionRating) / 5.0)
+        : 0;
+
+    int reExplanationRequests = Model.Count(f => f.RequiresReExplanation);
+}
+<div class="organic-banner">
+    <div>
+        <span class="topbar-eyebrow">AIFA • LEARNING SPACE</span>
+        <h1>Every course has a story.</h1>
+        <p>Explore courses, understand learning patterns, and grow better teaching experiences.</p>
+    </div>
+
+    <div class="organic-art"></div>
+    <div class="organic-circle one"></div>
+    <div class="organic-circle two"></div>
+    <i class="fa-solid fa-leaf botanical-decoration"></i>
+</div>
+<div class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <h1>Feedback Overview</h1>
+            <p>Review anonymous student responses and identify improvement areas.</p>
+        </div>
+
+        <a href="/Home/SubmitFeedback" class="create-btn">
+            + Submit Feedback
+        </a>
+    </div>
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <p>Total Responses</p>
+            <h2>@Model.Count</h2>
+            <span>Anonymous submissions</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Average Rating</p>
+            <h2>@average.ToString("0.0") / 5</h2>
+            <span>Across all five categories</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Re-explanation Requests</p>
+            <h2>@reExplanationRequests</h2>
+            <span>Topics students want revisited</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Comments Received</p>
+            <h2>@Model.Count(f => !string.IsNullOrWhiteSpace(f.Comment))</h2>
+            <span>Written suggestions</span>
+        </div>
+
+    </div>
+
+    <div class="dashboard-card">
+
+        <h3>Student Responses</h3>
+        <p>Individual anonymous feedback submissions.</p>
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state">
+                <h2>No Feedback Received Yet</h2>
+                <p>Responses will appear here after students submit feedback.</p>
+            </div>
+        }
+        else
+        {
+            <div class="recent-feedback">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Lecture</th>
+                            <th>Course</th>
+                            <th>Understanding</th>
+                            <th>Pace</th>
+                            <th>Examples</th>
+                            <th>Material</th>
+                            <th>Interaction</th>
+                            <th>Re-explain?</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.LectureTitle</td>
+                                <td>@item.CourseName</td>
+                                <td>@item.UnderstandingRating / 5</td>
+                                <td>@item.PaceRating / 5</td>
+                                <td>@item.ExamplesRating / 5</td>
+                                <td>@item.MaterialRating / 5</td>
+                                <td>@item.InteractionRating / 5</td>
+                                <td>@(item.RequiresReExplanation ? "Yes" : "No")</td>
+                            </tr>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Comment))
+                            {
+                                <tr>
+                                    <td colspan="8">
+                                        <strong>Anonymous comment:</strong>
+                                        @item.Comment
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>

@@ -1,0 +1,185 @@
+@using System.Text.Json
+@model AIFA.ViewModels.StatisticsSummary
+@{
+    var showProfessors = ViewData["ShowProfessors"] as bool? ?? false;
+    var json = JsonSerializer.Serialize(Model, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    });
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <span class="ax-live" data-live-indicator data-state="offline">
+        <span data-live-label>Connecting...</span>
+    </span>
+    <button type="button" class="ax-btn ax-btn-ghost ax-btn-sm" data-refresh-stats data-no-loading>
+        <span data-refresh-state><i class="fa-solid fa-rotate"></i></span> Refresh now
+    </button>
+    @if (Model.LatestFeedbackAt.HasValue)
+    {
+        <small class="text-muted">Latest feedback: @Model.LatestFeedbackAt.Value.ToString("dd MMM yyyy, HH:mm")</small>
+    }
+</div>
+
+<section class="ax-stats">
+    <div class="ax-stat">
+        <div class="ax-stat-icon"><i class="fa-solid fa-comments"></i></div>
+        <div><span>Total feedback</span><h2 data-stat="totalFeedback" data-count="@Model.TotalFeedback">0</h2><small>Submissions analysed</small></div>
+    </div>
+    <div class="ax-stat is-amber">
+        <div class="ax-stat-icon"><i class="fa-solid fa-star"></i></div>
+        <div><span>Average rating</span><h2 data-stat="averageRating" data-count="@(Model.AverageRating.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" data-decimals="2" data-suffix=" / 5">0</h2><small>Across 5 categories</small></div>
+    </div>
+    <div class="ax-stat">
+        <div class="ax-stat-icon"><i class="fa-solid fa-thumbs-up"></i></div>
+        <div><span>Positive</span><h2 data-stat="positivePercent" data-count="@(Model.PositivePercent.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))" data-decimals="1" data-suffix="%">0</h2><small>Average 4.0 or higher</small></div>
+    </div>
+    <div class="ax-stat is-red">
+        <div class="ax-stat-icon"><i class="fa-solid fa-thumbs-down"></i></div>
+        <div><span>Negative</span><h2 data-stat="negativePercent" data-count="@(Model.NegativePercent.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))" data-decimals="1" data-suffix="%">0</h2><small>Average below 3.0</small></div>
+    </div>
+    <div class="ax-stat is-violet">
+        <div class="ax-stat-icon"><i class="fa-solid fa-rotate-left"></i></div>
+        <div><span>Re-explanation requests</span><h2 data-stat="reExplanationRequests" data-count="@Model.ReExplanationRequests">0</h2><small>Topics to revisit</small></div>
+    </div>
+    <div class="ax-stat is-blue">
+        <div class="ax-stat-icon"><i class="fa-regular fa-message"></i></div>
+        <div><span>Written comments</span><h2 data-stat="commentCount" data-count="@Model.CommentCount">0</h2><small>Anonymous suggestions</small></div>
+    </div>
+</section>
+
+<div class="ax-grid-2">
+    <div class="ax-card ax-chart-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-chart-pie"></i> Positive vs negative feedback</h3><p>Share of submissions by overall rating</p></div></div>
+        <div class="ax-chart-body"><canvas id="chartSentiment"></canvas></div>
+    </div>
+    <div class="ax-card ax-chart-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-chart-line"></i> Feedback trend</h3><p>Weekly submissions and average rating</p></div></div>
+        <div class="ax-chart-body"><canvas id="chartTrend"></canvas></div>
+    </div>
+</div>
+
+<div class="ax-grid-2">
+    <div class="ax-card ax-chart-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-bullseye"></i> Category averages</h3><p>Understanding, pace, examples, material, interaction</p></div></div>
+        <div class="ax-chart-body"><canvas id="chartCategories"></canvas></div>
+    </div>
+    <div class="ax-card ax-chart-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-chart-column"></i> Rating distribution</h3><p>Number of submissions per overall star rating</p></div></div>
+        <div class="ax-chart-body"><canvas id="chartDistribution"></canvas></div>
+    </div>
+</div>
+
+<div class="@(showProfessors ? "ax-grid-2" : "")">
+    <div class="ax-card ax-chart-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-book-open"></i> Course-wise average rating</h3><p>Green 4.0+, amber 3.0-3.9, red below 3.0</p></div></div>
+        <div class="ax-chart-body"><canvas id="chartCourses"></canvas></div>
+    </div>
+    @if (showProfessors)
+    {
+        <div class="ax-card ax-chart-card">
+            <div class="ax-card-head"><div><h3><i class="fa-solid fa-chalkboard-user"></i> Professor-wise sentiment</h3><p>Positive, neutral and negative feedback per professor</p></div></div>
+            <div class="ax-chart-body"><canvas id="chartProfessors"></canvas></div>
+        </div>
+    }
+</div>
+
+<div class="ax-card">
+    <div class="ax-card-head"><div><h3><i class="fa-solid fa-table"></i> Course-wise analysis</h3><p>Sentiment column shows positive / neutral / negative counts</p></div></div>
+    <div class="ax-table-wrap">
+        <table class="ax-table" data-live-table="courses">
+            <thead><tr><th>Course</th><th>Professor</th><th>Feedback</th><th>Average</th><th>Pos / Neu / Neg</th><th>Re-explain</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model.Courses)
+            {
+                <tr>
+                    <td><strong>@c.CourseName</strong><br /><small class="text-muted">@c.CourseCode</small></td>
+                    <td>@c.ProfessorName</td>
+                    <td>@c.FeedbackCount</td>
+                    <td>@(c.FeedbackCount > 0 ? c.AverageRating.ToString("0.00") + " / 5" : "—")</td>
+                    <td>@c.Positive / @c.Neutral / @c.Negative</td>
+                    <td>@c.ReExplanationRequests</td>
+                    <td>
+                        @if (c.FeedbackCount == 0) { <span class="ax-chip ax-chip-muted">No feedback</span> }
+                        else if (c.AverageRating >= 4) { <span class="ax-chip ax-chip-good">Strong</span> }
+                        else if (c.AverageRating < 3) { <span class="ax-chip ax-chip-bad">Needs attention</span> }
+                        else { <span class="ax-chip ax-chip-mid">Moderate</span> }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Courses.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted">No courses yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (showProfessors)
+{
+    <div class="ax-card">
+        <div class="ax-card-head"><div><h3><i class="fa-solid fa-ranking-star"></i> Professor-wise performance</h3><p>Ranked by average rating</p></div></div>
+        <div class="ax-table-wrap">
+            <table class="ax-table" data-live-table="professors">
+                <thead><tr><th>Professor</th><th>Courses</th><th>Feedback</th><th>Average</th><th>Pos / Neu / Neg</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Professors)
+                {
+                    <tr>
+                        <td><strong>@p.ProfessorName</strong></td>
+                        <td>@p.CourseCount</td>
+                        <td>@p.FeedbackCount</td>
+                        <td>@(p.FeedbackCount > 0 ? p.AverageRating.ToString("0.00") + " / 5" : "—")</td>
+                        <td>@p.Positive / @p.Neutral / @p.Negative</td>
+                        <td>
+                            @if (p.FeedbackCount == 0) { <span class="ax-chip ax-chip-muted">No feedback</span> }
+                            else if (p.AverageRating >= 4) { <span class="ax-chip ax-chip-good">Strong</span> }
+                            else if (p.AverageRating < 3) { <span class="ax-chip ax-chip-bad">Needs attention</span> }
+                            else { <span class="ax-chip ax-chip-mid">Moderate</span> }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Professors.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted">No professors with courses yet.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="ax-card">
+    <div class="ax-card-head"><div><h3><i class="fa-solid fa-triangle-exclamation"></i> Lectures needing attention</h3><p>Lowest rated lectures with at least two responses</p></div></div>
+    <div class="ax-table-wrap">
+        <table class="ax-table" data-live-table="weakest">
+            <thead><tr><th>Lecture</th><th>Responses</th><th>Average</th><th>Re-explain requests</th></tr></thead>
+            <tbody>
+            @foreach (var l in Model.WeakestLectures)
+            {
+                <tr>
+                    <td><strong>@l.LectureTitle</strong><br /><small class="text-muted">@l.CourseName</small></td>
+                    <td>@l.FeedbackCount</td>
+                    <td>@l.AverageRating.ToString("0.00") / 5</td>
+                    <td>@l.ReExplanationRequests</td>
+                </tr>
+            }
+            @if (!Model.WeakestLectures.Any())
+            {
+                <tr><td colspan="4" class="text-center text-muted">Not enough feedback yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="application/json" id="aifaSummary">@Html.Raw(json)</script>
+<script src="~/lib/chartjs/chart.umd.js"></script>
+<script src="~/js/aifa-charts.js" asp-append-version="true"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var summary = JSON.parse(document.getElementById("aifaSummary").textContent);
+        AIFACharts.init(summary, "@Url.Content("~/api/StatisticsApi/summary")");
+    });
+</script>

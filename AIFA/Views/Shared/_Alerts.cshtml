@@ -1,0 +1,17 @@
+@if (TempData["Success"] != null)
+{
+    <div class="ax-alert ax-alert-success" role="status">
+        <i class="fa-solid fa-circle-check"></i>
+        <div>@TempData["Success"]</div>
+        <button type="button" class="ax-alert-close" aria-label="Dismiss" data-no-loading>&times;</button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="ax-alert ax-alert-error" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div>@TempData["Error"]</div>
+        <button type="button" class="ax-alert-close" aria-label="Dismiss" data-no-loading>&times;</button>
+    </div>
+}

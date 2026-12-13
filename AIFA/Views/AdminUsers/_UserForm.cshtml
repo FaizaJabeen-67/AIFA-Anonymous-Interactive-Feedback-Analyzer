@@ -1,0 +1,45 @@
+@model AIFA.ViewModels.AdminUserFormViewModel
+@{
+    var editing = !string.IsNullOrEmpty(Model.Id);
+}
+<form asp-action="@(editing ? "Edit" : "Create")" method="post">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="ax-form-grid">
+        <div class="ax-field"><label asp-for="FullName"></label><input asp-for="FullName" class="ax-input" /><span asp-validation-for="FullName" class="ax-field-error"></span></div>
+        <div class="ax-field"><label asp-for="Email"></label><input asp-for="Email" class="ax-input" /><span asp-validation-for="Email" class="ax-field-error"></span></div>
+
+        <div class="ax-field">
+            <label asp-for="Role"></label>
+            @if (editing)
+            {
+                <input class="ax-input" value="@Model.Role" disabled />
+                <input type="hidden" asp-for="Role" />
+            }
+            else
+            {
+                <select asp-for="Role" class="ax-select">
+                    <option value="Student">Student</option>
+                    <option value="Professor">Professor</option>
+                    <option value="Admin">Administrator</option>
+                </select>
+            }
+            <span asp-validation-for="Role" class="ax-field-error"></span>
+        </div>
+
+        <div class="ax-field">
+            <label asp-for="Password">@(editing ? "New password (optional)" : "Password")</label>
+            <input asp-for="Password" class="ax-input" autocomplete="new-password" />
+            <div class="ax-help">@(editing ? "Leave empty to keep the current password." : "Minimum 8 characters with upper-case, lower-case, a digit and a symbol.")</div>
+            <span asp-validation-for="Password" class="ax-field-error"></span>
+        </div>
+
+        <div class="ax-field ax-span-2"><label class="ax-switch"><input asp-for="IsActive" /> <span>Account is active (can sign in)</span></label></div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="ax-btn ax-btn-primary"><i class="fa-solid fa-floppy-disk"></i> @(editing ? "Save changes" : "Create account")</button>
+        <a asp-action="Index" class="ax-btn ax-btn-ghost"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+    </div>
+</form>

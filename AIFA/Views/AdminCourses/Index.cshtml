@@ -1,0 +1,49 @@
+@model List<AIFA.ViewModels.AdminCourseListItem>
+@{ ViewData["Title"] = "Course Management"; }
+
+<div class="ax-card-head">
+    <div><h2 style="font-size:26px"><i class="fa-solid fa-book-open"></i> Course Management</h2><p>Create courses, assign professors and review performance.</p></div>
+    <a asp-action="Create" class="ax-btn ax-btn-primary"><i class="fa-solid fa-plus"></i> New course</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="ax-card"><partial name="_EmptyState" model='new[] { "No courses yet", "Create the first course and assign a professor.", "/images/empty-courses.svg" }' /></div>
+}
+else
+{
+    <div class="ax-card">
+        <div class="ax-table-wrap">
+            <table class="ax-table">
+                <thead><tr><th>Course</th><th>Professor</th><th>Enrol code</th><th>Lectures</th><th>Students</th><th>Feedback</th><th>Average</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="ax-user-cell">
+                                @if (!string.IsNullOrEmpty(c.ImagePath)) { <img src="@c.ImagePath" alt="" style="width:46px;height:46px;border-radius:12px;object-fit:cover;margin-right:12px" /> }
+                                <div><strong>@c.CourseName</strong> @if (c.IsDemo) { <span class="ax-chip ax-chip-violet">Demo</span> }<br /><small class="text-muted">@c.CourseCode &middot; @c.Semester</small></div>
+                            </div>
+                        </td>
+                        <td>@c.ProfessorName</td>
+                        <td><code>@c.EnrollmentCode</code></td>
+                        <td>@c.Lectures</td>
+                        <td>@c.Students</td>
+                        <td>@c.FeedbackCount</td>
+                        <td>@if (c.FeedbackCount > 0) { <span class="ax-chip @(c.AverageRating >= 4 ? "ax-chip-good" : c.AverageRating < 3 ? "ax-chip-bad" : "ax-chip-mid")">@c.AverageRating.ToString("0.00")</span> } else { <span class="ax-chip ax-chip-muted">—</span> }</td>
+                        <td>
+                            <div class="ax-actions">
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="ax-btn ax-btn-soft ax-btn-sm"><i class="fa-solid fa-pen"></i> Edit</a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" data-confirm="Delete '@c.CourseName' with all its lectures, enrollments and feedback? This cannot be undone." data-confirm-title="Delete course" data-confirm-ok="Delete course">
+                                    <button type="submit" class="ax-btn ax-btn-danger ax-btn-sm"><i class="fa-solid fa-trash"></i> Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

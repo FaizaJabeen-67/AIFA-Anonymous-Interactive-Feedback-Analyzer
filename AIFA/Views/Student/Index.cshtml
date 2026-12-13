@@ -1,0 +1,260 @@
+﻿
+@model List<AIFA.Models.Course>
+
+@{
+    ViewData["Title"] = "Student Dashboard";
+
+    var recentLectures = ViewBag.RecentLectures as List<AIFA.Models.Lecture>
+                         ?? new List<AIFA.Models.Lecture>();
+
+    var courses = Model ?? new List<AIFA.Models.Course>();
+
+    var courseImages = new[]
+    {
+        "/images/programming-course.jpg",
+        "/images/data-structures-course.jpg",
+        "/images/web-technology-course.jpg",
+        "/images/ai-course.jpg"
+    };
+}
+
+<div class="student-dashboard">
+
+    <!-- WELCOME SECTION -->
+    <section class="student-welcome">
+        <div>
+            <span class="reference-eyebrow">YOUR LEARNING SPACE</span>
+            <h1>Welcome back, <span>Student!</span></h1>
+            <p>Explore your courses, discover lectures and make your voice count.</p>
+        </div>
+
+        <a href="/Student/SubmitFeedback" class="reference-primary-btn">
+            <i class="fa-regular fa-paper-plane"></i>
+            Share Feedback
+        </a>
+    </section>
+
+    <!-- HERO SECTION -->
+    <section class="student-hero">
+        <div class="student-hero-content">
+            <span class="student-hero-label">
+                <i class="fa-solid fa-sparkles"></i>
+                YOUR FEEDBACK MAKES A DIFFERENCE
+            </span>
+
+            <h2>Make every lecture<br />a better experience.</h2>
+
+            <p>
+                Your opinions help professors understand what works,
+                what can improve, and how to make learning more effective.
+            </p>
+
+            <a href="/Student/SubmitFeedback" class="student-hero-btn">
+                Submit Your Feedback
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="student-hero-photo">
+            <img src="~/images/student-hero.jpg"
+                 alt="Student studying in a university library" />
+
+            <div class="student-photo-caption">
+                <i class="fa-solid fa-book-open"></i>
+                <div>
+                    <strong>Learn. Share. Improve.</strong>
+                    <small>Your opinion matters here.</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATISTICS SECTION -->
+    <section class="student-stats">
+
+        <div class="reference-stat-card">
+            <div class="reference-stat-icon green">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+                <span>Available Courses</span>
+                <h2>@ViewBag.TotalCourses</h2>
+                <small>Courses in your workspace</small>
+            </div>
+        </div>
+
+        <div class="reference-stat-card">
+            <div class="reference-stat-icon blue">
+                <i class="fa-solid fa-chalkboard"></i>
+            </div>
+            <div>
+                <span>Total Lectures</span>
+                <h2>@ViewBag.TotalLectures</h2>
+                <small>Learning sessions</small>
+            </div>
+        </div>
+
+        <div class="reference-stat-card">
+            <div class="reference-stat-icon purple">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <span>Feedback Privacy</span>
+                <h2>Anonymous</h2>
+                <small>Your identity is never attached to feedback</small>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- COURSES SECTION -->
+    <section class="student-section">
+
+        <div class="reference-section-heading">
+            <div>
+                <span class="reference-eyebrow">EXPLORE YOUR ACADEMICS</span>
+                <h2>Your courses</h2>
+                <p>Everything you need to stay connected with your courses.</p>
+            </div>
+
+            <a href="/Student/Courses">
+                View all courses <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="reference-course-grid">
+
+            @if (courses.Any())
+            {
+                @for (var i = 0; i < courses.Take(4).Count(); i++)
+                {
+                    var course = courses[i];
+                    var imageIndex = i % courseImages.Length;
+
+                    <article class="reference-course-card">
+
+                        <div class="reference-course-image">
+                            <img src="@courseImages[imageIndex]"
+                                 alt="@course.CourseName" />
+
+                            <small>YOUR COURSE</small>
+                        </div>
+
+                        <div class="reference-course-content">
+
+                            <span class="reference-course-code">
+                                @(string.IsNullOrWhiteSpace(course.CourseCode)
+                                    ? "AIFA COURSE"
+                                    : course.CourseCode)
+                            </span>
+
+                            <h3>@course.CourseName</h3>
+
+                            <p>
+                                @(string.IsNullOrWhiteSpace(course.Description)
+                                    ? "Explore lectures and share your learning experience."
+                                    : course.Description)
+                            </p>
+
+                            <div class="reference-course-footer">
+                                <span>
+                                    <i class="fa-regular fa-calendar"></i>
+                                    @(string.IsNullOrWhiteSpace(course.Semester)
+                                        ? "Current semester"
+                                        : course.Semester)
+                                </span>
+
+                                <a href="/Student/Lectures">
+                                    Explore <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
+
+                        </div>
+                    </article>
+                }
+            }
+            else
+            {
+                <div class="reference-empty">
+                    <i class="fa-solid fa-book-open"></i>
+                    <h3>No courses available yet</h3>
+                    <p>Your courses will appear here once you enroll in a course.</p>
+                    <a href="/Student/Enroll" class="reference-primary-btn">
+                        Enroll in a Course
+                    </a>
+                </div>
+            }
+
+        </div>
+    </section>
+
+    <!-- RECENT LECTURES AND FEEDBACK SECTION -->
+    <section class="student-lower-grid">
+
+        <div class="reference-panel">
+
+            <div class="reference-panel-heading">
+                <div>
+                    <span class="reference-eyebrow">STAY UP TO DATE</span>
+                    <h2>Recently added lectures</h2>
+                </div>
+
+                <a href="/Student/Lectures">View all</a>
+            </div>
+
+            @if (recentLectures.Any())
+            {
+                @foreach (var lecture in recentLectures)
+                {
+                    <div class="reference-lecture-row">
+
+                        <div class="reference-lecture-icon">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+
+                        <div class="reference-lecture-info">
+                            <strong>@lecture.LectureTitle</strong>
+                            <span>@lecture.CourseName</span>
+                        </div>
+
+                        <a href="/Student/SubmitFeedback?lectureId=@lecture.Id">
+                            Feedback
+                        </a>
+
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="reference-empty-lecture">
+                    <i class="fa-regular fa-calendar"></i>
+                    <p>No lectures have been added yet.</p>
+                </div>
+            }
+
+        </div>
+
+        <div class="reference-feedback-panel">
+
+            <div class="reference-feedback-icon">
+                <i class="fa-regular fa-message"></i>
+            </div>
+
+            <span class="reference-eyebrow">HELP IMPROVE LEARNING</span>
+
+            <h2>Have something to share?</h2>
+
+            <p>
+                Your feedback is anonymous. Tell your professors
+                what helped you learn and what could improve.
+            </p>
+
+            <a href="/Student/SubmitFeedback">
+                Give Feedback <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </section>
+
+</div>

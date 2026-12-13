@@ -1,0 +1,58 @@
+@{
+    var c = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var a = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var roleFilter = ViewContext.HttpContext.Request.Query["role"].ToString();
+
+    string On(string controller, string? action = null) =>
+        c == controller && (action == null || a == action) ? "active" : "";
+
+    // Users / Students / Professors share one controller; the role query decides which is active.
+    string UsersOn(string role) =>
+        c == "AdminUsers" && a == "Index" &&
+        string.Equals(roleFilter, role, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+
+<div class="sidebar-label">ADMIN WORKSPACE</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="Admin" asp-action="Index" class="@On("Admin", "Index")">
+        <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+    </a>
+    <a asp-controller="AdminStatistics" asp-action="Index" class="@On("AdminStatistics")">
+        <i class="fa-solid fa-chart-line"></i><span>Statistics &amp; Analytics</span>
+    </a>
+    <a asp-controller="AdminFeedback" asp-action="Index" class="@On("AdminFeedback")">
+        <i class="fa-regular fa-comments"></i><span>Feedback</span>
+    </a>
+    <a asp-controller="AdminCourses" asp-action="Index" class="@On("AdminCourses")">
+        <i class="fa-solid fa-book-open"></i><span>Courses</span>
+    </a>
+</nav>
+
+<div class="sidebar-label">PEOPLE</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="AdminUsers" asp-action="Index" class="@(c == "AdminUsers" && a == "Index" && string.IsNullOrEmpty(roleFilter) ? "active" : "")">
+        <i class="fa-solid fa-users"></i><span>All Users</span>
+    </a>
+    <a asp-controller="AdminUsers" asp-action="Index" asp-route-role="Student" class="@UsersOn("Student")">
+        <i class="fa-solid fa-graduation-cap"></i><span>Students</span>
+    </a>
+    <a asp-controller="AdminUsers" asp-action="Index" asp-route-role="Professor" class="@UsersOn("Professor")">
+        <i class="fa-solid fa-chalkboard-user"></i><span>Professors</span>
+    </a>
+    <a asp-controller="AdminUsers" asp-action="Create" class="@On("AdminUsers", "Create")">
+        <i class="fa-solid fa-user-plus"></i><span>Create Account</span>
+    </a>
+</nav>
+
+<div class="sidebar-label">ACCOUNT</div>
+
+<nav class="sidebar-nav">
+    <a asp-controller="Account" asp-action="Profile" class="@On("Account", "Profile")">
+        <i class="fa-solid fa-user"></i><span>My Profile</span>
+    </a>
+    <a asp-controller="Landing" asp-action="Index">
+        <i class="fa-solid fa-globe"></i><span>Main Welcome Page</span>
+    </a>
+</nav>

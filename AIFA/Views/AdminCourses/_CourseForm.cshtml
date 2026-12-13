@@ -1,0 +1,31 @@
+@model AIFA.ViewModels.AdminCourseFormViewModel
+@{ var editing = Model.Id > 0; }
+<form asp-action="@(editing ? "Edit" : "Create")" method="post">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="ax-form-grid">
+        <div class="ax-field"><label asp-for="CourseName"></label><input asp-for="CourseName" class="ax-input" /><span asp-validation-for="CourseName" class="ax-field-error"></span></div>
+        <div class="ax-field"><label asp-for="CourseCode"></label><input asp-for="CourseCode" class="ax-input" /><span asp-validation-for="CourseCode" class="ax-field-error"></span></div>
+        <div class="ax-field"><label asp-for="Semester"></label><input asp-for="Semester" class="ax-input" placeholder="e.g. Fall 2026" /><span asp-validation-for="Semester" class="ax-field-error"></span></div>
+        <div class="ax-field">
+            <label asp-for="ProfessorId"></label>
+            <select asp-for="ProfessorId" class="ax-select">
+                <option value="">-- choose professor --</option>
+                @foreach (var p in Model.Professors)
+                {
+                    <option value="@p.Id" selected="@(p.Id == Model.ProfessorId)">@p.FullName (@p.Email)</option>
+                }
+            </select>
+            <span asp-validation-for="ProfessorId" class="ax-field-error"></span>
+        </div>
+        <div class="ax-field ax-span-2"><label asp-for="Description"></label><textarea asp-for="Description" rows="3" class="ax-textarea"></textarea></div>
+        @if (editing)
+        {
+            <div class="ax-field ax-span-2"><label class="ax-label">Enrollment code</label><div><code style="font-size:18px">@Model.EnrollmentCode</code></div><div class="ax-help">Students use this code to join the course.</div></div>
+        }
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="ax-btn ax-btn-primary"><i class="fa-solid fa-floppy-disk"></i> @(editing ? "Save changes" : "Create course")</button>
+        <a asp-action="Index" class="ax-btn ax-btn-ghost"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+    </div>
+</form>

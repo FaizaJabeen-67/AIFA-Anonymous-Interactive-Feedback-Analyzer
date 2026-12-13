@@ -1,0 +1,151 @@
+﻿
+@model AIFA.Models.Course
+
+@{
+    ViewData["Title"] = "Edit Course";
+}
+
+<div class="manage-page">
+    <div class="manage-heading">
+        <div>
+            <span class="manage-eyebrow">PROFESSOR WORKSPACE / COURSES</span>
+            <h1>Edit Course</h1>
+            <p>Update the information for this course.</p>
+        </div>
+        <a asp-action="Courses" class="manage-secondary-btn">
+            <i class="fa-solid fa-arrow-left"></i> Back to Courses
+        </a>
+    </div>
+
+    <div class="manage-form-layout">
+        <div class="manage-form-visual">
+            <div class="manage-visual-overlay">
+                <span>KEEP THINGS ORGANIZED</span>
+                <h2>Small improvements create better learning experiences.</h2>
+                <p>Update your course details while keeping its lectures connected.</p>
+                <div class="manage-visual-mark">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+            </div>
+        </div>
+
+        <section class="manage-form-panel">
+            <div class="manage-form-title">
+                <span class="manage-form-icon">
+                    <i class="fa-solid fa-book-open"></i>
+                </span>
+                <div>
+                    <h2>Course Information</h2>
+                    <p>Make the required changes.</p>
+                </div>
+            </div>
+
+            <form asp-action="EditCourse"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="manage-form">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <div class="manage-field">
+                    <label for="CourseName">Course Name</label>
+                    <input id="CourseName"
+                           name="CourseName"
+                           class="form-control"
+                           value="@Model.CourseName"
+                           required />
+                </div>
+
+                <div class="manage-field">
+                    <label for="CourseCode">Course Code</label>
+                    <input id="CourseCode"
+                           name="CourseCode"
+                           class="form-control"
+                           value="@Model.CourseCode"
+                           required />
+                </div>
+
+                <div class="manage-field">
+                    <label for="Semester">Semester</label>
+                    <select id="Semester"
+                            name="Semester"
+                            class="form-control"
+                            required>
+                        @for (int i = 1; i <= 8; i++)
+                        {
+                            var suffix = i == 1 ? "st" :
+                                         i == 2 ? "nd" :
+                                         i == 3 ? "rd" : "th";
+
+                            var semester = i + suffix + " Semester";
+
+                            if (Model.Semester == semester)
+                            {
+                                <option value="@semester" selected>
+                                    @semester
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@semester">
+                                    @semester
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="manage-field">
+                    <label for="Description">
+                        Course Description <span>(optional)</span>
+                    </label>
+                    <textarea id="Description"
+                              name="Description"
+                              class="form-control"
+                              rows="4">@Model.Description</textarea>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <div class="manage-field">
+                        <label>Current Course Image</label>
+                        <img src="@Model.ImagePath"
+                             alt="Current course image"
+                             style="width:100%; max-height:180px; object-fit:cover; border-radius:12px;" />
+                    </div>
+                }
+
+                <div class="manage-field">
+                    <label for="CourseImage">
+                        Change Course Cover Image <span>(optional)</span>
+                    </label>
+                    <input type="file"
+                           id="CourseImage"
+                           name="CourseImage"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp" />
+                    <small>Upload a JPG, PNG, or WebP image. Leave empty to keep the current image.</small>
+                </div>
+
+                <div class="manage-form-actions">
+                    <a asp-action="Courses" class="manage-cancel-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="manage-primary-btn">
+                        <i class="fa-solid fa-check"></i> Update Course
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

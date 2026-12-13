@@ -1,0 +1,7 @@
+@model AIFA.ViewModels.AdminUserFormViewModel
+@{ ViewData["Title"] = "Create Account"; }
+<div class="ax-card" style="max-width:820px">
+    <div class="ax-card-head"><div><h2><i class="fa-solid fa-user-plus"></i> Create account</h2><p>Create a student, professor or additional administrator account.</p></div></div>
+    <partial name="_UserForm" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

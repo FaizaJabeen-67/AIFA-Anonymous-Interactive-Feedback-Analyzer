@@ -1,0 +1,7 @@
+@model AIFA.ViewModels.AdminCourseFormViewModel
+@{ ViewData["Title"] = "New Course"; }
+<div class="ax-card" style="max-width:860px">
+    <div class="ax-card-head"><div><h2><i class="fa-solid fa-plus"></i> New course</h2><p>An enrollment code is generated automatically.</p></div></div>
+    <partial name="_CourseForm" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

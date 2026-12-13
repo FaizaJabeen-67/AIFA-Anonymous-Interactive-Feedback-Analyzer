@@ -1,0 +1,75 @@
+@model AIFA.ViewModels.AdminUsersPageViewModel
+@{
+    var title = Model.RoleFilter switch
+    {
+        "Student" => "Student Management",
+        "Professor" => "Professor Management",
+        "Admin" => "Administrators",
+        _ => "User Management"
+    };
+    ViewData["Title"] = title;
+}
+
+<div class="ax-card-head">
+    <div><h2 style="font-size:26px"><i class="fa-solid fa-users"></i> @title</h2><p>Manage accounts, access and roles.</p></div>
+    <a asp-action="Create" asp-route-role="@(Model.RoleFilter == "All" ? "Student" : Model.RoleFilter)" class="ax-btn ax-btn-primary"><i class="fa-solid fa-user-plus"></i> Create account</a>
+</div>
+
+<div class="ax-tabs">
+    <a class="ax-tab @(Model.RoleFilter == "All" ? "active" : "")" asp-action="Index"><i class="fa-solid fa-users"></i> All <small>@(Model.StudentCount + Model.ProfessorCount + Model.AdminCount)</small></a>
+    <a class="ax-tab @(Model.RoleFilter == "Student" ? "active" : "")" asp-action="Index" asp-route-role="Student"><i class="fa-solid fa-graduation-cap"></i> Students <small>@Model.StudentCount</small></a>
+    <a class="ax-tab @(Model.RoleFilter == "Professor" ? "active" : "")" asp-action="Index" asp-route-role="Professor"><i class="fa-solid fa-chalkboard-user"></i> Professors <small>@Model.ProfessorCount</small></a>
+    <a class="ax-tab @(Model.RoleFilter == "Admin" ? "active" : "")" asp-action="Index" asp-route-role="Admin"><i class="fa-solid fa-user-shield"></i> Admins <small>@Model.AdminCount</small></a>
+</div>
+
+<div class="ax-card">
+    @if (!Model.Users.Any())
+    {
+        <partial name="_EmptyState" model='new[] { "No accounts found", "There are no accounts in this category yet.", "/images/empty-courses.svg" }' />
+    }
+    else
+    {
+        <div class="ax-table-wrap">
+            <table class="ax-table">
+                <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    var manageable = u.Role == "Student" || u.Role == "Professor";
+                    <tr>
+                        <td>
+                            <div class="ax-user-cell">
+                                <span class="ax-avatar">@(string.IsNullOrEmpty(u.FullName) ? "?" : u.FullName.Substring(0, 1).ToUpperInvariant())</span>
+                                <div><strong>@u.FullName</strong> @if (u.IsDemo) { <span class="ax-chip ax-chip-violet">Demo</span> }<br /><small class="text-muted">@u.Email</small></div>
+                            </div>
+                        </td>
+                        <td><span class="ax-chip @(u.Role == "Admin" ? "ax-chip-violet" : u.Role == "Professor" ? "ax-chip-info" : "ax-chip-good")">@u.Role</span></td>
+                        <td>@if (u.IsActive) { <span class="ax-chip ax-chip-good">Active</span> } else { <span class="ax-chip ax-chip-bad">Inactive</span> }</td>
+                        <td>@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (manageable)
+                            {
+                                <div class="ax-actions">
+                                    <a asp-action="Edit" asp-route-id="@u.Id" class="ax-btn ax-btn-soft ax-btn-sm"><i class="fa-solid fa-pen"></i> Edit</a>
+                                    <form asp-action="ToggleStatus" method="post" data-confirm="@(u.IsActive ? "Deactivate " : "Activate ")@u.FullName?" data-confirm-ok="@(u.IsActive ? "Deactivate" : "Activate")" data-confirm-danger="@(u.IsActive ? "true" : "false")">
+                                        <input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="returnRole" value="@(Model.RoleFilter == "All" ? "" : Model.RoleFilter)" />
+                                        <button class="ax-btn ax-btn-ghost ax-btn-sm" type="submit"><i class="fa-solid @(u.IsActive ? "fa-user-slash" : "fa-user-check")"></i> @(u.IsActive ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                    <form asp-action="Delete" method="post" data-confirm="Permanently delete @u.FullName? This cannot be undone." data-confirm-title="Delete account" data-confirm-ok="Delete">
+                                        <input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="returnRole" value="@(Model.RoleFilter == "All" ? "" : Model.RoleFilter)" />
+                                        <button class="ax-btn ax-btn-danger ax-btn-sm" type="submit"><i class="fa-solid fa-trash"></i> Delete</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">@(u.Id == Model.CurrentUserId ? "This is you" : "Protected")</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

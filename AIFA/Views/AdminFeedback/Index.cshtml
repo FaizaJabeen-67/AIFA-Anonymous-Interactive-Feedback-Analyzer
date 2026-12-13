@@ -1,0 +1,62 @@
+@model AIFA.ViewModels.AdminFeedbackPageViewModel
+@{ ViewData["Title"] = "Feedback Management"; }
+
+<div class="ax-card-head">
+    <div><h2 style="font-size:26px"><i class="fa-regular fa-comments"></i> Feedback Management</h2><p>Feedback is anonymous - no student identity is stored.</p></div>
+    <a asp-controller="AdminStatistics" asp-action="Index" class="ax-btn ax-btn-soft"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+</div>
+
+<div class="ax-card">
+    <form method="get" asp-action="Index" class="ax-toolbar" data-no-loading>
+        <select name="course" class="ax-select" onchange="this.form.submit()">
+            <option value="">All courses</option>
+            @foreach (var name in Model.CourseNames)
+            {
+                <option value="@name" selected="@(name == Model.Course)">@name</option>
+            }
+        </select>
+        <select name="sentiment" class="ax-select" onchange="this.form.submit()">
+            @foreach (var option in new[] { "All", "Positive", "Neutral", "Negative" })
+            {
+                <option value="@option" selected="@(option == Model.Sentiment)">@(option == "All" ? "All sentiments" : option)</option>
+            }
+        </select>
+        <div class="ax-spacer"></div>
+        <span class="ax-chip ax-chip-info">@Model.TotalMatching of @Model.TotalFeedback shown@(Model.TotalMatching > Model.PageSize ? " (first " + Model.PageSize + ")" : "")</span>
+    </form>
+
+    @if (!Model.Items.Any())
+    {
+        <partial name="_EmptyState" model='new[] { "No feedback found", "Nothing matches the current filter, or no feedback has been submitted yet.", "/images/empty-feedback.svg" }' />
+    }
+    else
+    {
+        <div class="ax-table-wrap">
+            <table class="ax-table">
+                <thead><tr><th>Lecture</th><th>Rating</th><th>Sentiment</th><th>Re-explain</th><th>Date</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var f in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@f.LectureTitle</strong> @if (f.IsDemo) { <span class="ax-chip ax-chip-violet">Demo</span> }<br /><small class="text-muted">@f.CourseName</small></td>
+                        <td>@f.AverageRating.ToString("0.0") / 5</td>
+                        <td><span class="ax-chip @(f.Sentiment == "Positive" ? "ax-chip-good" : f.Sentiment == "Negative" ? "ax-chip-bad" : "ax-chip-mid")">@f.Sentiment</span></td>
+                        <td>@(f.RequiresReExplanation ? "Yes" : "No")</td>
+                        <td>@f.SubmittedAt.ToString("dd MMM yyyy HH:mm")</td>
+                        <td>
+                            <form asp-action="Delete" method="post" data-confirm="Delete this feedback entry?" data-confirm-title="Delete feedback" data-confirm-ok="Delete">
+                                <input type="hidden" name="id" value="@f.Id" /><input type="hidden" name="course" value="@Model.Course" /><input type="hidden" name="sentiment" value="@Model.Sentiment" />
+                                <button type="submit" class="ax-btn ax-btn-danger ax-btn-sm"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    @if (!string.IsNullOrWhiteSpace(f.Comment))
+                    {
+                        <tr class="ax-comment-row"><td colspan="6"><i class="fa-regular fa-message"></i> @f.Comment</td></tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

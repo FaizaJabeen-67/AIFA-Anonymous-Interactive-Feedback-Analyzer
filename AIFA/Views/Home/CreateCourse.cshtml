@@ -1,0 +1,128 @@
+﻿
+@{
+    ViewData["Title"] = "Add New Course";
+}
+
+<div class="manage-page">
+    <div class="manage-heading">
+        <div>
+            <span class="manage-eyebrow">PROFESSOR WORKSPACE / COURSES</span>
+            <h1>Add a New Course</h1>
+            <p>Create a course record for your academic workspace.</p>
+        </div>
+        <a asp-action="Courses" class="manage-secondary-btn">
+            <i class="fa-solid fa-arrow-left"></i> Back to Courses
+        </a>
+    </div>
+
+    <div class="manage-form-layout">
+        <div class="manage-form-visual">
+            <div class="manage-visual-overlay">
+                <span>BUILD YOUR CLASSROOM</span>
+                <h2>Every great learning experience starts with a course.</h2>
+                <p>Keep your lectures organized and make student feedback easier to understand.</p>
+                <div class="manage-visual-mark">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+            </div>
+        </div>
+
+        <section class="manage-form-panel">
+            <div class="manage-form-title">
+                <span class="manage-form-icon">
+                    <i class="fa-solid fa-book-open"></i>
+                </span>
+                <div>
+                    <h2>Course Information</h2>
+                    <p>Enter the details below.</p>
+                </div>
+            </div>
+
+            <form asp-action="CreateCourse"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="manage-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <div class="manage-field">
+                    <label for="CourseName">Course Name</label>
+                    <input id="CourseName"
+                           name="CourseName"
+                           class="form-control"
+                           placeholder="e.g. Advanced Programming"
+                           required />
+                </div>
+
+                <div class="manage-field">
+                    <label for="CourseCode">Course Code</label>
+                    <input id="CourseCode"
+                           name="CourseCode"
+                           class="form-control"
+                           placeholder="e.g. CS-301"
+                           required />
+                </div>
+
+                <div class="manage-field">
+                    <label for="Semester">Semester</label>
+                    <select id="Semester"
+                            name="Semester"
+                            class="form-control"
+                            required>
+                        <option value="">Choose semester</option>
+                        @for (int i = 1; i <= 8; i++)
+                        {
+                            var suffix = i == 1 ? "st" :
+                                         i == 2 ? "nd" :
+                                         i == 3 ? "rd" : "th";
+
+                            <option value="@(i + suffix + " Semester")">
+                                @(i + suffix + " Semester")
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="manage-field">
+                    <label for="Description">
+                        Course Description <span>(optional)</span>
+                    </label>
+                    <textarea id="Description"
+                              name="Description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Write a short description of this course..."></textarea>
+                </div>
+
+                <div class="manage-field">
+                    <label for="CourseImage">
+                        Course Cover Image <span>(optional)</span>
+                    </label>
+                    <input type="file"
+                           id="CourseImage"
+                           name="CourseImage"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp" />
+                    <small>Upload a JPG, PNG, or WebP image.</small>
+                </div>
+
+                <div class="manage-form-actions">
+                    <a asp-action="Courses" class="manage-cancel-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="manage-primary-btn">
+                        <i class="fa-solid fa-check"></i> Save Course
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
